@@ -14,9 +14,13 @@ on:
 permissions:
   contents: read
 
+
+# On GitHub every job runs on ubuntu-latest. act, on localhost, runs the jobs that
+# need FluidSynth in aljazmc/fluidsynth-alpine or -debian and the others in
+# aljazmc/actions-alpine or -debian (see .actrc and .github/act.sh).
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.actor == 'nektos/act' && 'fluidsynth' || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

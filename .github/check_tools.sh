@@ -6,13 +6,14 @@
 #
 #                  FluidSynth  FFmpeg  NumPy
 #   Ubuntu 26.04   2.4         8.0     2.3    ubuntu-latest
-#   Debian 13      2.4         7.1     2.2
+#   Debian 13      2.4         7.1     2.2    aljazmc/fluidsynth-debian
+#   Alpine 3.24    2.5         8.1     2.4    aljazmc/fluidsynth-alpine
 #
 # After trying the new versions, add them here.
 
-FLUIDSYNTH=(2.4)
-FFMPEG=(7.1 8.0)
-NUMPY=(2.2 2.3)
+FLUIDSYNTH=(2.4 2.5)
+FFMPEG=(7.1 8.0 8.1)
+NUMPY=(2.2 2.3 2.4)
 
 status=0
 

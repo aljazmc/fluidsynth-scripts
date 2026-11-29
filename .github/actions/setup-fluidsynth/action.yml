@@ -4,15 +4,30 @@ description: >
   README, FFmpeg and NumPy; fail when a tool is not of a supported series (see
   .github/check_tools.sh).
 
+# act runs the jobs in images that bring all of it, so nothing is installed there
 runs:
   using: composite
   steps:
     - name: Install FluidSynth, soundfonts, FFmpeg and NumPy
+      if: ${{ !env.ACT }}
       shell: bash
       run: |
         sudo apt-get update
         sudo apt-get install -y --no-install-recommends \
           ffmpeg fluid-soundfont-gm fluidsynth python3-numpy timgm6mb-soundfont
+    - name: Find the soundfonts in the images of act
+      if: ${{ env.ACT }}
+      shell: bash
+      run: |
+        # Alpine has TimGM6mb only, in another folder, and Debian FluidR3 only
+        if command -v apk; then
+          doas mkdir -p /usr/share/sounds/sf2
+          doas ln -sf /usr/share/soundfonts/TimGM6mb.sf2 /usr/share/sounds/sf2/
+          echo "SOUNDFONT=/usr/share/sounds/sf2/TimGM6mb.sf2" >> "$GITHUB_ENV"
+        else
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends timgm6mb-soundfont
+        fi
     - name: Check that the tools are of a supported series
       shell: bash
       run: '"$GITHUB_ACTION_PATH/../../check_tools.sh"'

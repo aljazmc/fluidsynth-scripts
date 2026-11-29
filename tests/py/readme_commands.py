@@ -28,6 +28,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 README = ROOT / "README.md"
 SKIP = "<!-- readme: skip -->"
+# act runs this in an image without Docker, so blocks with docker run are left out
+ACT = bool(os.environ.get("ACT"))
 SAMPLED = "<!-- readme: sample -->"
 TIMEOUT = 30 * 60
 
@@ -61,8 +63,9 @@ def blocks(text):
         start = index
         end = lines.index("```", start + 1)
         before = next((x.strip() for x in reversed(lines[:start]) if x.strip()), "")
-        if before != SKIP:
-            yield start + 1, before, "\n".join(lines[start + 1:end])
+        body = "\n".join(lines[start + 1:end])
+        if before != SKIP and not (ACT and "docker run" in body):
+            yield start + 1, before, body
         index = end + 1
 
 

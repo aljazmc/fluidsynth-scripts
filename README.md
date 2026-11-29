@@ -333,6 +333,23 @@ Für Elise and Neptune on every push and pull request, see
 project once a week, see
 [.github/workflows/build.yml](.github/workflows/build.yml).
 
+### CI on localhost
+
+[act](https://github.com/nektos/act) runs the same jobs on localhost, e.g. as the
+`gh act` extension of the GitHub CLI:
+
+<!-- readme: skip -->
+```sh
+gh act                    # in the Alpine images
+gh act -j test-python     # one job
+.github/act.sh            # in the Alpine images and, if they fail, in the Debian ones
+```
+
+The jobs that need FluidSynth run in `aljazmc/fluidsynth-alpine` or
+`aljazmc/fluidsynth-debian`, the others in `aljazmc/actions-alpine` or
+`aljazmc/actions-debian` (see `.actrc`). act can't fall back to another image, so
+only `.github/act.sh` tries Debian. On GitHub every job runs on `ubuntu-latest`.
+
 ## License
 
 The scripts are licensed under the [MIT License](LICENSE). The files in
