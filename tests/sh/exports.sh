@@ -1,0 +1,120 @@
+#!/bin/bash
+#
+# Every format of project.sh really exports: runs ./project.sh <project> <format>
+# in a temporary copy of the scripts, and checks each output with ffprobe: its
+# codec, 48 kHz stereo, its length, and that it decodes without errors. Every
+# format needs a codec here, so a new format can't go untested.
+#
+# Needs FluidSynth, a soundfont, NumPy, FFmpeg and ffprobe. It renders, so it is
+# not one of the test_*.sh tests. Run from anywhere:
+#   bash tests/sh/exports.sh [project...]
+#
+# The default project plays through FluidSynth and synthesizes with NumPy.
+
+# shellcheck source=tests/sh/lib.sh
+. "$(dirname "$0")/lib.sh"
+
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+cp -r "$ROOT/project.sh" "$ROOT/scripts" "$WORK/"
+cd "$WORK" || exit 1
+for tool in fluidsynth ffmpeg ffprobe; do
+    command -v "$tool" > /dev/null || { echo "$tool is required but was not found" >&2; exit 1; }
+done
+
+# the FORMATS array of project.sh, without running it
+mapfile -t formats < <(sed -n '/^FORMATS=(/,/^)/p' project.sh | sed '1d;$d' | tr -s ' ' '\n' | sed '/^$/d')
+[ "${#formats[@]}" -ge 20 ] || { echo "cannot read the FORMATS of project.sh" >&2; exit 1; }
+
+projects=("$@")
+[ "${#projects[@]}" -gt 0 ] || projects=(soundscapes/steampunk-calliope00)
+
+# codec_of <format>: how the audio should be stored, as ffprobe names it
+codec_of() {
+
+    case "$1" in
+        aac | m4a | mp4) echo aac ;;
+        ac3 | alac | dts | eac3 | flac | mp2 | mp3 | opus | tta) echo "$1" ;;
+        aiff) echo pcm_s24be ;;
+        au) echo pcm_s16be ;;
+        caf | w64) echo pcm_s24le ;;
+        wav) echo pcm_s16le ;;
+        mka) echo flac ;;
+        ogg) echo vorbis ;;
+        wma) echo wmav2 ;;
+        wv) echo wavpack ;;
+        *) echo "no codec for $1 in tests/sh/exports.sh" >&2; return 1 ;;
+    esac
+
+}
+
+# probe <stream> <entries> <file>
+probe() {
+
+    ffprobe -v error -select_streams "$1" -show_entries "$2" \
+        -of default=noprint_wrappers=1:nokey=1 "$3" | paste -sd' '
+
+}
+
+# lasts <file> <seconds>: raw streams (aac, dts) only estimate their length
+lasts() {
+
+    awk -v got="$(probe a:0 format=duration "$1")" -v want="$2" \
+        'BEGIN { exit !(got > want - 2 && got < want + 2) }'
+
+}
+
+# decodes <file>: to the end, without a single error
+decodes() {
+
+    [ -z "$(ffmpeg -v error -nostdin -i "$1" -f null - 2>&1)" ]
+
+}
+
+# valid <format> <file> <seconds>
+valid() {
+
+    local codec
+    codec=$(codec_of "$1") || return 1
+    [ "$(probe a:0 stream=codec_name,sample_rate,channels "$2")" = "$codec 48000 2" ] || return 1
+    if [ "$1" = mp4 ]; then
+        [ "$(probe v:0 stream=codec_name,width,height "$2")" = "h264 640 360" ] || return 1
+    fi
+    lasts "$2" "$3" && decodes "$2"
+
+}
+
+for project in "${projects[@]}"; do
+    name=${project##*/}
+    case "$project" in
+        simplified/* | "$name") ;;
+        *) name="${project%/*}-$name" ;;
+    esac
+
+    # the raw array first: it has the true length
+    if ! ./project.sh "$project" npy > export.log 2>&1; then
+        fail "$project npy: project.sh failed"
+        tail -n 20 export.log >&2
+        continue
+    fi
+    seconds=$(python3 -c 'import sys, numpy
+audio = numpy.load(sys.argv[1])
+assert audio.ndim == 2 and audio.shape[1] == 2 and audio.dtype == "float32", (audio.shape, audio.dtype)
+print(len(audio) / 48000)' "npy/$name.npy") || { fail "$project npy: not a float32 array of shape (frames, 2)"; continue; }
+    pass "$project npy -> npy/$name.npy ($seconds s)"
+
+    for format in "${formats[@]}"; do
+        file="build/$name.$format"
+        [ "$format" = alac ] && file="build/$name-alac.m4a"
+        if ! ./project.sh "$project" "$format" > export.log 2>&1; then
+            fail "$project $format: project.sh failed"
+            tail -n 20 export.log >&2
+        elif [ ! -s "$file" ]; then
+            fail "$project $format: $file is missing or empty"
+        else
+            check "$project $format -> $file ($(stat -c %s "$file") bytes)" valid "$format" "$file" "$seconds"
+        fi
+    done
+done
+
+finish

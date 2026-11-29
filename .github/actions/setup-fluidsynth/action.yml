@@ -1,0 +1,18 @@
+name: Set up FluidSynth
+description: >
+  Install what the scripts need from Ubuntu: FluidSynth, the soundfonts of the
+  README, FFmpeg and NumPy; fail when a tool is not of a supported series (see
+  .github/check_tools.sh).
+
+runs:
+  using: composite
+  steps:
+    - name: Install FluidSynth, soundfonts, FFmpeg and NumPy
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends \
+          ffmpeg fluid-soundfont-gm fluidsynth python3-numpy timgm6mb-soundfont
+    - name: Check that the tools are of a supported series
+      shell: bash
+      run: '"$GITHUB_ACTION_PATH/../../check_tools.sh"'

@@ -1,0 +1,64 @@
+name: Build
+run-name: Build of every project (${{ github.event_name }})
+
+# Build every project as Opus once a week; one that fails to render or encode
+# fails the job. Then check how each one sounds. Both are too slow for every
+# push, where ci.yml renders one project per theme. Run it by hand after a
+# change to scripts/common.py: Actions > Build > Run workflow.
+
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        group:
+          - simplified/*
+          - soundscapes/cyberpunk-*
+          - soundscapes/nature-*
+          - soundscapes/steampunk-*
+    env:
+      GROUP: ${{ matrix.group }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          show-progress: false
+      - uses: ./.github/actions/setup-fluidsynth
+      - name: Build every project of the group
+        run: |
+          cd scripts
+          # shellcheck disable=SC2086 # the pattern names the projects
+          printf '%s\n' $GROUP > "$RUNNER_TEMP/projects"
+          cd ..
+          status=0
+          xargs -P "$(nproc)" -I{} ./project.sh {} opus < "$RUNNER_TEMP/projects" || status=1
+          built=$(find build -name '*.opus' -size +0 | wc -l)
+          echo "Built $built of $(wc -l < "$RUNNER_TEMP/projects") projects" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$built" -eq "$(wc -l < "$RUNNER_TEMP/projects")" ] || status=1
+          exit "$status"
+      # Many projects go beyond the limits of tests/py/test_audio.py, mostly its
+      # loudness range. Remove continue-on-error once they all keep to them.
+      - name: Check how every project of the group sounds
+        continue-on-error: true
+        run: |
+          status=0
+          python3 tests/py/test_audio.py ProjectTest > audio.log 2>&1 || status=$?
+          cat audio.log
+          {
+            echo "Beyond the limits of tests/py/test_audio.py: $(grep -c '^FAIL: ' audio.log || true)"
+            echo
+            sed -nE "s/^FAIL: .*\(project='([^']+)'\).*/- \1/p" audio.log
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+        env:
+          RENDER: ${{ matrix.group }}

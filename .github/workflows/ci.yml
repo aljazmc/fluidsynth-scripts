@@ -11,8 +11,9 @@ permissions:
 jobs:
   lint-shellcheck:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
           show-progress: false
@@ -20,39 +21,92 @@ jobs:
       # and with aljazmc/actions-debian for self-hosted
       # testing with act
       - run: shellcheck --version
-      - run: shellcheck project.sh tests/sh/*.sh
+      - run: shellcheck project.sh tests/sh/*.sh .github/*.sh
 
   lint-ruff:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
           show-progress: false
-      - uses: astral-sh/ruff-action@v3
+      - uses: astral-sh/ruff-action@4919ec5cf1f49eff0871dbcea0da843445b837e6 # v3.6.1
         with:
           version: 0.17.6
           args: check --output-format=github
 
   test-bash:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
           show-progress: false
       - run: |
-          for test in tests/sh/test_*.sh; do bash "$test"; done
+          status=0
+          for test in tests/sh/test_*.sh; do bash "$test" || status=1; done
+          exit "$status"
 
   test-python:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 1
+          show-progress: false
+      - uses: ./.github/actions/setup-fluidsynth
+      - run: python3 -m unittest discover tests/py
+
+  test-render:
+    # renders an arrangement and one take of each theme, and checks their
+    # loudness and peak, so silence and clipping fail
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - simplified/beethoven-fur-elise
+          - soundscapes/cyberpunk-neon00
+          - soundscapes/nature-rain00
+          - soundscapes/steampunk-calliope00
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          show-progress: false
+      - uses: ./.github/actions/setup-fluidsynth
+      - env:
+          RENDER: ${{ matrix.project }}
+        run: python3 tests/py/test_audio.py ProjectTest
+
+  test-exports:
+    # exports every format of a project and checks the files
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          show-progress: false
+      - uses: ./.github/actions/setup-fluidsynth
+      - run: bash tests/sh/exports.sh
+
+  test-readme:
+    # runs the commands of README.md as a reader would
+    # (see tests/py/readme_commands.py)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # the quick start clones this checkout, history and all
           fetch-depth: 0
           show-progress: false
-      - uses: actions/setup-python@v7
-        with:
-          cache: "pip"
-      - run: |
-            python3 tests/py/test_projects.py
+      - uses: ./.github/actions/setup-fluidsynth
+      # shellcheck comes with the runner; ruff in the version of lint-ruff
+      - run: pipx install ruff==0.17.6
+      - run: python3 tests/py/readme_commands.py

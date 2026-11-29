@@ -73,6 +73,7 @@ The audio is written to `build/beethoven-fur-elise.mp3`.
 
 ## Usage
 
+<!-- readme: skip -->
 ```sh
 ./project.sh <project> <format>          # build one format
 ./project.sh <project> all               # build every format
@@ -85,6 +86,7 @@ The audio is written to `build/beethoven-fur-elise.mp3`.
 
 For example:
 
+<!-- readme: sample -->
 ```sh
 ./project.sh simplified/beethoven-fur-elise mp3
 ./project.sh soundscapes all flac
@@ -218,6 +220,10 @@ take of the same scene.
 ```sh
 for test in tests/sh/test_*.sh; do bash "$test"; done   # project.sh
 python3 -m unittest discover tests/py           # the Python scripts
+```
+
+<!-- readme: sample -->
+```sh
 RENDER=all python3 tests/py/test_audio.py       # render every project and check how it sounds
 RENDER='soundscapes/cyberpunk-*' python3 tests/py/test_audio.py
 ```
@@ -225,6 +231,13 @@ RENDER='soundscapes/cyberpunk-*' python3 tests/py/test_audio.py
 The tests need bash, Python and NumPy, and the loudness and frequency
 tests need FFmpeg too. None of them writes outputs, and only the loudness
 and frequency tests on the projects render anything.
+
+Two more checks render for real, so they are not among the tests above:
+
+- `bash tests/sh/exports.sh [project...]` exports every format of a project
+  in a temporary copy and checks each file with `ffprobe`.
+- `python3 tests/py/readme_commands.py` runs the commands of this README in
+  temporary clones of the last commit.
 
 The tests of `project.sh` run it in a temporary sandbox, with a few fake
 projects and stand-ins for `python3`, `fluidsynth` and `ffmpeg` (see
@@ -284,12 +297,15 @@ Lint the code with [ShellCheck](https://www.shellcheck.net/) and
 [Ruff](https://docs.astral.sh/ruff/):
 
 ```sh
-shellcheck project.sh tests/sh/*.sh
+shellcheck project.sh tests/sh/*.sh .github/*.sh
 ruff check .
 ```
 
-GitHub Actions runs both on every push and pull request, see
-[.github/workflows/lint.yml](.github/workflows/lint.yml).
+GitHub Actions runs the linters, the tests, both checks and the rendering of
+one project per theme on every push and pull request, see
+[.github/workflows/ci.yml](.github/workflows/ci.yml), and builds every
+project once a week, see
+[.github/workflows/build.yml](.github/workflows/build.yml).
 
 ## License
 
