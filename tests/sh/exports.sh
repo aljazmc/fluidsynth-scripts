@@ -9,7 +9,7 @@
 # not one of the test_*.sh tests. Run from anywhere:
 #   bash tests/sh/exports.sh [project...]
 #
-# The default project plays through FluidSynth and synthesizes with NumPy.
+# The default project is the shortest one.
 
 # shellcheck source=tests/sh/lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -27,7 +27,7 @@ mapfile -t formats < <(sed -n '/^FORMATS=(/,/^)/p' project.sh | sed '1d;$d' | tr
 [ "${#formats[@]}" -ge 20 ] || { echo "cannot read the FORMATS of project.sh" >&2; exit 1; }
 
 projects=("$@")
-[ "${#projects[@]}" -gt 0 ] || projects=(soundscapes/steampunk-calliope00)
+[ "${#projects[@]}" -gt 0 ] || projects=(simplified/beethoven-fur-elise)
 
 # codec_of <format>: how the audio should be stored, as ffprobe names it
 codec_of() {
@@ -56,11 +56,13 @@ probe() {
 
 }
 
-# lasts <file> <seconds>: raw streams (aac, dts) only estimate their length
+# lasts <file> <seconds>: decoded, as raw streams (aac, dts) only estimate it
 lasts() {
 
-    awk -v got="$(probe a:0 format=duration "$1")" -v want="$2" \
-        'BEGIN { exit !(got > want - 2 && got < want + 2) }'
+    local bytes
+    bytes=$(ffmpeg -v error -nostdin -i "$1" -map a:0 -f s16le - | wc -c)
+    awk -v got="$bytes" -v want="$2" \
+        'BEGIN { got /= 48000 * 4; exit !(got > want - 0.2 && got < want + 0.2) }'
 
 }
 

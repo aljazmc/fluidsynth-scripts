@@ -30,22 +30,22 @@ expect_output() {
 
 expect_output simplified/bach-prelude mp3 build/bach-prelude.mp3
 expect_output simplified/holst-the-planets-01-mars flac build/holst-the-planets-01-mars.flac
-expect_output soundscapes/nature-rain00 ogg build/soundscapes-nature-rain00.ogg
+expect_output transcribed/satie-gymnopedie00 ogg build/transcribed-satie-gymnopedie00.ogg
 expect_output solo-piece wav build/solo-piece.wav
 expect_output simplified/bach-prelude alac build/bach-prelude-alac.m4a
 expect_output simplified/bach-prelude m4a build/bach-prelude.m4a
-expect_output soundscapes/nature-rain01 npy npy/soundscapes-nature-rain01.npy
-expect_output soundscapes/cyberpunk-neon00 mp4 build/soundscapes-cyberpunk-neon00.mp4
+expect_output transcribed/satie-gymnopedie01 npy npy/transcribed-satie-gymnopedie01.npy
+expect_output transcribed/chopin-prelude00 mp4 build/transcribed-chopin-prelude00.mp4
 
 # <project> clean removes every format of that project, and only that project
 mkdir -p build npy
 touch build/bach-prelude.mp3 build/bach-prelude.wav build/bach-prelude-alac.m4a \
-    npy/bach-prelude.npy build/soundscapes-nature-rain00.mp3
+    npy/bach-prelude.npy build/transcribed-satie-gymnopedie00.mp3
 ./project.sh simplified/bach-prelude clean > /dev/null 2>&1
 check "<project> clean removes all its outputs" \
     [ -z "$(find build npy -name 'bach-prelude*')" ]
 check "<project> clean keeps other projects' outputs" \
-    [ -e build/soundscapes-nature-rain00.mp3 ]
+    [ -e build/transcribed-satie-gymnopedie00.mp3 ]
 
 # clean removes build/ and npy/
 ./project.sh clean > /dev/null 2>&1

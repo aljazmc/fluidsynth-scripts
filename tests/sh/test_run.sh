@@ -31,22 +31,22 @@ expect_calls "one project, one format" \
     -- simplified/bach-prelude mp3
 
 expect_calls "npy runs savenpy.py" \
-    "python3 scripts/savenpy.py soundscapes/nature-rain00" \
-    -- soundscapes/nature-rain00 npy
+    "python3 scripts/savenpy.py transcribed/satie-gymnopedie00" \
+    -- transcribed/satie-gymnopedie00 npy
 
 expect_calls "a group runs each of its projects, sorted, and nothing else" \
-    "python3 scripts/exportflac.py soundscapes/cyberpunk-neon00
-python3 scripts/exportflac.py soundscapes/nature-rain00
-python3 scripts/exportflac.py soundscapes/nature-rain01" \
-    -- soundscapes all flac
+    "python3 scripts/exportflac.py transcribed/chopin-prelude00
+python3 scripts/exportflac.py transcribed/satie-gymnopedie00
+python3 scripts/exportflac.py transcribed/satie-gymnopedie01" \
+    -- transcribed all flac
 
 expect_calls "all runs every project, and skips folders without <name>.py" \
     "python3 scripts/exportwav.py simplified/bach-prelude
 python3 scripts/exportwav.py simplified/holst-the-planets-01-mars
 python3 scripts/exportwav.py solo-piece
-python3 scripts/exportwav.py soundscapes/cyberpunk-neon00
-python3 scripts/exportwav.py soundscapes/nature-rain00
-python3 scripts/exportwav.py soundscapes/nature-rain01" \
+python3 scripts/exportwav.py transcribed/chopin-prelude00
+python3 scripts/exportwav.py transcribed/satie-gymnopedie00
+python3 scripts/exportwav.py transcribed/satie-gymnopedie01" \
     -- all wav
 
 : > calls.log
@@ -61,10 +61,10 @@ expect_calls "an existing output is skipped" "" -- simplified/bach-prelude ogg
 check "and says so" grep -q "Skipping build/bach-prelude.ogg" output.log
 rm -rf build
 
-PYTHON_EXIT=1 ./project.sh soundscapes all mp3 > output.log 2>&1
+PYTHON_EXIT=1 ./project.sh transcribed all mp3 > output.log 2>&1
 code=$?
 check "a failed export exits with 1" [ "$code" -eq 1 ]
-check "and names the project" grep -q "FAILED: exportmp3 for soundscapes/nature-rain01" output.log
+check "and names the project" grep -q "FAILED: exportmp3 for transcribed/satie-gymnopedie01" output.log
 check "and goes on with the other projects" [ "$(grep -c FAILED output.log)" -eq 3 ]
 
 # no ffmpeg on the PATH: only the stand-ins and the basic tools project.sh uses

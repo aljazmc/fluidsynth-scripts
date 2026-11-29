@@ -61,7 +61,7 @@ jobs:
       - run: python3 -m unittest discover tests/py
 
   test-render:
-    # renders an arrangement and one take of each theme, and checks their
+    # renders an arrangement for piano and one for orchestra, and checks their
     # loudness and peak, so silence and clipping fail
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -70,9 +70,7 @@ jobs:
       matrix:
         project:
           - simplified/beethoven-fur-elise
-          - soundscapes/cyberpunk-neon00
-          - soundscapes/nature-rain00
-          - soundscapes/steampunk-calliope00
+          - simplified/holst-the-planets-07-neptune-the-mystic
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

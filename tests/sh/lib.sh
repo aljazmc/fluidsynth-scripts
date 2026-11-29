@@ -20,13 +20,13 @@ sandbox() {
 
     local project
     for project in simplified/bach-prelude simplified/holst-the-planets-01-mars \
-        soundscapes/nature-rain00 soundscapes/nature-rain01 soundscapes/cyberpunk-neon00 \
+        transcribed/satie-gymnopedie00 transcribed/satie-gymnopedie01 transcribed/chopin-prelude00 \
         solo-piece; do
         mkdir -p "scripts/$project"
         touch "scripts/$project/${project##*-}.py"
     done
     # a folder that is not a project: no <name>.py
-    mkdir -p scripts/soundscapes/notes-draft
+    mkdir -p scripts/transcribed/notes-draft
 
     mkdir bin
     cat > bin/python3 <<'EOF'

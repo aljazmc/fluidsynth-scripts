@@ -3,18 +3,18 @@
 [![CI](https://github.com/aljazmc/fluidsynth-scripts/actions/workflows/ci.yml/badge.svg)](https://github.com/aljazmc/fluidsynth-scripts/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![FluidSynth](https://img.shields.io/badge/FluidSynth-MIDI-2d6db5)](https://www.fluidsynth.org/)
-[![NumPy](https://img.shields.io/badge/NumPy-synthesis-013243?logo=numpy&logoColor=white)](https://numpy.org/)
+[![NumPy](https://img.shields.io/badge/NumPy-mastering-013243?logo=numpy&logoColor=white)](https://numpy.org/)
 [![FFmpeg](https://img.shields.io/badge/FFmpeg-21%20formats-007808?logo=ffmpeg&logoColor=white)](https://ffmpeg.org/)
 [![Python 3](https://img.shields.io/badge/Python-3-3776ab?logo=python&logoColor=white)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![ShellCheck](https://img.shields.io/badge/ShellCheck-checked-4eaa25?logo=gnubash&logoColor=white)](https://www.shellcheck.net/)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
 
-Music and soundscapes written as code. Python scripts write MIDI for
-FluidSynth's General MIDI instruments and synthesize sound with NumPy, and a
-shell script encodes the result with FFmpeg into WAV, FLAC, MP3, Opus, MP4
-video and 17 other formats. 508 projects: eight arrangements of classical
-music and 500 ambient soundscapes.
+Music written as code. Python scripts turn a text notation into MIDI, FluidSynth
+plays it with General MIDI instruments, NumPy masters the sound, and a shell
+script encodes it with FFmpeg into WAV, FLAC, MP3, Opus, MP4 video and 17 other
+formats. Eight arrangements of classical music: Beethoven's *Für Elise* and the
+seven movements of Holst's *The Planets*.
 
 [![Waveform of Für Elise; click to watch and listen](gallery/beethoven-fur-elise.png)](gallery/beethoven-fur-elise.mp4)
 
@@ -24,33 +24,36 @@ soundfont.
 
 ## Gallery
 
-The ten takes of `soundscapes/cyberpunk-neon`, as videos with a scrolling
-spectrogram above the waveform of each channel, made with
-`./project.sh <project> mp4`. Click a picture to watch.
+The loudest 45 seconds of each movement of *The Planets*, as videos with a
+scrolling spectrogram above the waveform of each channel. Click a picture to
+watch and listen. They were rendered with the FluidR3_GM soundfont and the
+settings of the `mp4` format, at a lower video bitrate;
+`./project.sh <project> mp4` makes the whole movement.
 
 | | |
 | --- | --- |
-| [![A neon sign buzzing in an alley](gallery/cyberpunk-neon00.jpg)](gallery/cyberpunk-neon00.mp4)<br>[`cyberpunk-neon00`](gallery/cyberpunk-neon00.mp4) (0:40): A neon sign buzzing in an alley | [![A flickering, failing sign](gallery/cyberpunk-neon01.jpg)](gallery/cyberpunk-neon01.mp4)<br>[`cyberpunk-neon01`](gallery/cyberpunk-neon01.mp4) (0:40): A flickering, failing sign |
-| [![A street of neon in the rain](gallery/cyberpunk-neon02.jpg)](gallery/cyberpunk-neon02.mp4)<br>[`cyberpunk-neon02`](gallery/cyberpunk-neon02.mp4) (0:45): A street of neon in the rain | [![Under a huge sign, the buzz all around](gallery/cyberpunk-neon03.jpg)](gallery/cyberpunk-neon03.mp4)<br>[`cyberpunk-neon03`](gallery/cyberpunk-neon03.mp4) (0:40): Under a huge sign, the buzz all around |
-| [![A shorting sign spitting sparks](gallery/cyberpunk-neon04.jpg)](gallery/cyberpunk-neon04.mp4)<br>[`cyberpunk-neon04`](gallery/cyberpunk-neon04.mp4) (0:40): A shorting sign spitting sparks | [![A quiet backstreet, one dim sign](gallery/cyberpunk-neon05.jpg)](gallery/cyberpunk-neon05.mp4)<br>[`cyberpunk-neon05`](gallery/cyberpunk-neon05.mp4) (0:45): A quiet backstreet, one dim sign |
-| [![A night market strip of signs](gallery/cyberpunk-neon06.jpg)](gallery/cyberpunk-neon06.mp4)<br>[`cyberpunk-neon06`](gallery/cyberpunk-neon06.mp4) (0:45): A night market strip of signs | [![A rooftop sign in the wind and rain](gallery/cyberpunk-neon07.jpg)](gallery/cyberpunk-neon07.mp4)<br>[`cyberpunk-neon07`](gallery/cyberpunk-neon07.mp4) (0:45): A rooftop sign in the wind and rain |
-| [![A motel sign, flicker and hum](gallery/cyberpunk-neon08.jpg)](gallery/cyberpunk-neon08.mp4)<br>[`cyberpunk-neon08`](gallery/cyberpunk-neon08.mp4) (0:40): A motel sign, flicker and hum | [![An arcade front, signs buzzing in a downpour](gallery/cyberpunk-neon09.jpg)](gallery/cyberpunk-neon09.mp4)<br>[`cyberpunk-neon09`](gallery/cyberpunk-neon09.mp4) (0:45): An arcade front, signs buzzing in a downpour |
+| [![Mars, the Bringer of War](gallery/holst-the-planets-01-mars-the-bringer-of-war.jpg)](gallery/holst-the-planets-01-mars-the-bringer-of-war.mp4)<br>[Mars, the Bringer of War](gallery/holst-the-planets-01-mars-the-bringer-of-war.mp4), from 1:12 of 6:21 | [![Venus, the Bringer of Peace](gallery/holst-the-planets-02-venus-the-bringer-of-peace.jpg)](gallery/holst-the-planets-02-venus-the-bringer-of-peace.mp4)<br>[Venus, the Bringer of Peace](gallery/holst-the-planets-02-venus-the-bringer-of-peace.mp4), from 2:37 of 8:14 |
+| [![Mercury, the Winged Messenger](gallery/holst-the-planets-03-mercury-the-winged-messenger.jpg)](gallery/holst-the-planets-03-mercury-the-winged-messenger.mp4)<br>[Mercury, the Winged Messenger](gallery/holst-the-planets-03-mercury-the-winged-messenger.mp4), from 1:14 of 4:01 | [![Jupiter, the Bringer of Jollity](gallery/holst-the-planets-04-jupiter-the-bringer-of-jollity.jpg)](gallery/holst-the-planets-04-jupiter-the-bringer-of-jollity.mp4)<br>[Jupiter, the Bringer of Jollity](gallery/holst-the-planets-04-jupiter-the-bringer-of-jollity.mp4), from 2:06 of 8:28 |
+| [![Saturn, the Bringer of Old Age](gallery/holst-the-planets-05-saturn-the-bringer-of-old-age.jpg)](gallery/holst-the-planets-05-saturn-the-bringer-of-old-age.mp4)<br>[Saturn, the Bringer of Old Age](gallery/holst-the-planets-05-saturn-the-bringer-of-old-age.mp4), from 4:45 of 10:23 | [![Uranus, the Magician](gallery/holst-the-planets-06-uranus-the-magician.jpg)](gallery/holst-the-planets-06-uranus-the-magician.mp4)<br>[Uranus, the Magician](gallery/holst-the-planets-06-uranus-the-magician.mp4), from 4:32 of 7:20 |
+| [![Neptune, the Mystic](gallery/holst-the-planets-07-neptune-the-mystic.jpg)](gallery/holst-the-planets-07-neptune-the-mystic.mp4)<br>[Neptune, the Mystic](gallery/holst-the-planets-07-neptune-the-mystic.mp4), from 0:59 of 7:16 | [Für Elise](gallery/beethoven-fur-elise.mp4), complete, above |
 
 ## Features
 
-- **508 projects.** Für Elise and Holst's *The Planets* in simplified
-  arrangements, and fifty ambient scenes in ten takes each, from rain and
-  whales to maglev trains and clockwork.
+- **8 projects.** Für Elise and Holst's *The Planets* in simplified
+  arrangements, for piano and for orchestra.
 - **A text notation for music.** Notes, chords, ties, staccato, accents,
   dynamics with hairpins, meters and pedal changes, written bar by bar as
   text and played through FluidSynth.
-- **Synthesis with NumPy.** Noise, filters, oscillators, panning and reverb,
-  with every source placed by position, distance and timing.
+- **Expressive orchestration.** Each part has its own instrument, channel and
+  pan. Sustained instruments follow the dynamics through MIDI expression,
+  struck and plucked ones through velocity.
+- **Mastered to one loudness.** Every project plays at -16 LUFS and stays below
+  -1 dBTP, so it sounds right on small speakers.
 - **22 outputs.** PCM, lossless and lossy formats encoded by FFmpeg from 48
   kHz stereo floats, an MP4 video of the spectrogram and waveform, and the
   raw NumPy array for further processing.
-- **Reproducible takes.** Each soundscape starts with its settings and a
-  random seed; change the seed for another take of the same scene.
+- **Reproducible.** Each project starts with its random seed, so it renders
+  the same notes every time.
 
 ## Quick start
 
@@ -89,18 +92,17 @@ For example:
 <!-- readme: sample -->
 ```sh
 ./project.sh simplified/beethoven-fur-elise mp3
-./project.sh soundscapes all flac
+./project.sh simplified all flac
 SOUNDFONT=/usr/share/sounds/sf2/TimGM6mb.sf2 ./project.sh simplified/beethoven-fur-elise wav
 ```
 
 A project is named by its path inside `scripts/`, and a group is a folder of
-projects, such as `simplified` or `soundscapes`. Outputs stay flat:
-`simplified/<name>` goes to `build/<name>.<format>`, and other groups keep
-their name as a prefix, e.g. `soundscapes/nature-rain00` goes to
-`build/soundscapes-nature-rain00.<format>`. Existing outputs are skipped, so
-clean them to rebuild. Run `./project.sh` from the repository root. Without
-arguments, it prints the usage with every format and group and the first ten
-projects; `ls scripts/*/` lists them all.
+projects, such as `simplified`. Outputs stay flat: `simplified/<name>` goes to
+`build/<name>.<format>`, and other groups keep their name as a prefix, e.g.
+`transcribed/<name>` would go to `build/transcribed-<name>.<format>`. Existing
+outputs are skipped, so clean them to rebuild. Run `./project.sh` from the
+repository root. Without arguments, it prints the usage with every format,
+group and project.
 
 ### Formats
 
@@ -116,7 +118,9 @@ All audio is rendered as 48 kHz stereo floats and encoded by FFmpeg:
 
 - `mp4` is a 640x360 video at 15 fps: a scrolling spectrogram above the
   waveform of each channel, with the audio as 96 kbit/s AAC. The video
-  bitrate is capped by the length so a file stays under about 5 MB.
+  bitrate is capped by the length, so a file of up to three minutes stays under
+  about 5 MB; longer ones grow by about 1.5 MB a minute, up to 15 MB for
+  Saturn.
 - `alac` is written as `build/<name>-alac.m4a`, so it doesn't clash with
   `m4a`.
 - `npy` saves the raw float32 array of shape `(frames, 2)` to
@@ -133,7 +137,7 @@ project.sh ──> python3 scripts/export<format>.py <project>
                                     ▼
     scripts/<project>/<name>.py: <name>() -> float array (frames, 2)
        │ Score: MIDI events ──> fluidsynth -F raw ──> NumPy
-       │ and/or NumPy synthesis, mixing, reverb
+       │ and NumPy for timing, velocities and fades
                                     │ master(): -16 LUFS, -1 dBTP
                                     │ ffmpeg_export()
                                     ▼
@@ -192,28 +196,49 @@ General MIDI instrument, channel and pan; sustained instruments follow the
 dynamics through MIDI expression (CC11), struck and plucked ones through
 note velocity.
 
-### Soundscapes
+## Troubleshooting
 
-Fifty ambient scenes in three themes, each in ten takes (`00` to `09`),
-named `soundscapes/<theme>-<scene><take>`:
+**`soundfont not found: /usr/share/sounds/sf2/FluidR3_GM.sf2 (set SOUNDFONT)`.**
+The default is where Debian and Ubuntu put it: install `fluid-soundfont-gm`
+there. Elsewhere, point `SOUNDFONT` at any General MIDI soundfont, as under
+Usage. Another soundfont sounds different, and outputs don't record which one
+made them.
 
-<details>
-<summary>3 themes, 50 scenes</summary>
+**`not a SoundFont or MIDI file`, then `Created`, and the output is silent.**
+`SOUNDFONT` names a file that FluidSynth can't read. FluidSynth only warns, so
+`project.sh` still reports success. Fix the path, clean the output and build it
+again.
 
-| Theme | Scenes |
-| --- | --- |
-| cyberpunk | club, drones, factory, maglev, neon, reactor, servers, streets, terminal, traffic |
-| nature | bamboo, bees, campfire, cave, chirping, cicadas, crickets, dunes, frogs, geese, geyser, hail, ice, jungle, loons, owls, rain, rockfall, savanna, seals, stags, stream, thunderstorm, volcano, waterfall, waves, whales, whitewater, wind, wolves |
-| steampunk | airship, automaton, boiler, calliope, clockwork, engine, foundry, locomotive, telegraph, workshop |
+**`Skipping build/beethoven-fur-elise.mp3 (already exists)`, and nothing is
+built.** Existing outputs are kept, with exit code 0, even after their scripts
+or the soundfont change. Clean the output first:
 
-</details>
+```sh
+./project.sh simplified/beethoven-fur-elise mp3 clean
+./project.sh simplified/beethoven-fur-elise mp3
+```
 
-Each soundscape is a single file that starts with its settings: length,
-random seed, fades, levels, and the position, distance and timing of each
-sound source. Most are synthesized with NumPy alone (noise, filters,
-oscillators, panning and reverb); `chirping`, `waves` and `calliope` also
-play General MIDI instruments through `Score`. Change the `SEED` for another
-take of the same scene.
+**`numpy is required but was not found`.** The `python3` on the `PATH` has no
+NumPy, as in a virtual environment without it. On Debian and Ubuntu install
+`python3-numpy`, or run `pip install numpy` inside the environment. Likewise,
+`fluidsynth is required` or `ffmpeg is required` means that the program is not
+on the `PATH`.
+
+**The usage is printed instead of building.** Name a project with its group,
+`simplified/beethoven-fur-elise` rather than `beethoven-fur-elise`. If it also
+says `find: 'scripts': No such file or directory`, run it from the repository
+root.
+
+**`AttributeError: module 'simplified' has no attribute 'simplified'`.** A
+group is not a project: build it with `./project.sh simplified all mp3`.
+
+**`Unknown encoder 'libopus'`, or another encoder.** FFmpeg was built without
+it. `ffmpeg -encoders` lists what yours has; install a full build or choose
+another format.
+
+**It takes long.** A project is rendered again for every format. Für Elise
+takes about 20 seconds and a movement of *The Planets* a minute or more per
+format, so `./project.sh all all` takes hours; build one format first.
 
 ## Tests
 
@@ -225,7 +250,7 @@ python3 -m unittest discover tests/py           # the Python scripts
 <!-- readme: sample -->
 ```sh
 RENDER=all python3 tests/py/test_audio.py       # render every project and check how it sounds
-RENDER='soundscapes/cyberpunk-*' python3 tests/py/test_audio.py
+RENDER='simplified/holst-*' python3 tests/py/test_audio.py
 ```
 
 The tests need bash, Python and NumPy, and the loudness and frequency
@@ -257,11 +282,11 @@ projects and stand-ins for `python3`, `fluidsynth` and `ffmpeg` (see
 The Python tests:
 
 - `tests/py/test_projects.py` reads every project without running it: each
-  has its `<name>()` function, imports only the standard library, NumPy,
-  `common` and its own modules, and each soundscape takes its randomness
-  from one `default_rng(SEED)`, has sensible settings, and comes in ten
-  takes with seeds of their own. It also checks the counts of projects in
-  this README.
+  has its `<name>()` function and its `SEED`, imports only the standard
+  library, NumPy, `common` and its own modules, and takes its randomness
+  from `default_rng(seed)` alone. It also checks that this README counts
+  the projects right, lists each of them and links to every file of
+  `gallery/`.
 - `tests/py/test_notation.py` checks the notation of `piano.py` (pitches,
   chords, durations, ties, dynamics, meters, tempo), and plays every
   arrangement with FluidSynth swapped for a recorder of the MIDI events:
@@ -291,7 +316,8 @@ The Python tests:
 
   The checks on the meter itself, with test tones, always run. The checks
   on the projects render them, so they only run with `RENDER` set to `all`
-  or to a pattern of projects; `JOBS` sets how many render at once.
+  or to a pattern of projects; `JOBS` sets how many render at once. Six of
+  the Planets, all but Neptune, go beyond the loudness range for now.
 
 Lint the code with [ShellCheck](https://www.shellcheck.net/) and
 [Ruff](https://docs.astral.sh/ruff/):
@@ -302,7 +328,7 @@ ruff check .
 ```
 
 GitHub Actions runs the linters, the tests, both checks and the rendering of
-one project per theme on every push and pull request, see
+Für Elise and Neptune on every push and pull request, see
 [.github/workflows/ci.yml](.github/workflows/ci.yml), and builds every
 project once a week, see
 [.github/workflows/build.yml](.github/workflows/build.yml).

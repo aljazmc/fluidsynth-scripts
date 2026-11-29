@@ -3,7 +3,7 @@ laptop speakers. Run: python3 -m unittest discover tests/py
 
 The checks on the projects render them, which takes a while, so they only run
 with RENDER set: RENDER=all for every project, or a pattern such as
-RENDER='soundscapes/cyberpunk-*' (fnmatch, on the path inside scripts/).
+RENDER='simplified/holst-*' (fnmatch, on the path inside scripts/).
 JOBS sets how many render at once (default: the number of CPUs). They need
 FluidSynth, a soundfont, NumPy and FFmpeg, like project.sh.
 

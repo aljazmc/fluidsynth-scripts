@@ -9,8 +9,8 @@ tests the commit under test rather than the one on GitHub. The other blocks run
 in a clone of this checkout too, so they never touch its build/ and npy/.
 
 A block that follows <!-- readme: sample --> names every project or a whole
-group, which would render for half an hour or more. It runs in a clone that only
-holds the projects of SAMPLE.
+group. It runs in a clone that only holds the projects of SAMPLE, as the others
+take minutes each and go beyond the limits of test_audio.py.
 
 Not one of the test_*.py tests, as it renders: CI runs it in its test-readme
 job, and locally, with the requirements of the README, ShellCheck and Ruff:
@@ -31,12 +31,10 @@ SKIP = "<!-- readme: skip -->"
 SAMPLED = "<!-- readme: sample -->"
 TIMEOUT = 30 * 60
 
-# one arrangement, and one take per theme
+# an arrangement for piano, and one for orchestra
 SAMPLE = (
     "simplified/beethoven-fur-elise",
-    "soundscapes/cyberpunk-neon00",
-    "soundscapes/nature-rain00",
-    "soundscapes/steampunk-calliope00",
+    "simplified/holst-the-planets-07-neptune-the-mystic",
 )
 
 # what every block runs with: a clone of this checkout in place of GitHub
@@ -74,10 +72,11 @@ def clone(target):
 
 def keep_sample(checkout):
     """Drop the projects that are not in SAMPLE from a clone."""
-    for group in ("simplified", "soundscapes"):
-        for folder in (checkout / "scripts" / group).iterdir():
-            if f"{group}/{folder.name}" not in SAMPLE:
-                shutil.rmtree(folder)
+    for script in list((checkout / "scripts").glob("*/*/*.py")):
+        folder = script.parent
+        project = folder.relative_to(checkout / "scripts").as_posix()
+        if project not in SAMPLE and folder.is_dir():
+            shutil.rmtree(folder)
     missing = [p for p in SAMPLE if not (checkout / "scripts" / p).is_dir()]
     if missing:
         sys.exit(f"SAMPLE names no projects: {missing}")

@@ -221,10 +221,10 @@ def load_project(target):
     together with the output path (without extension) inside the root-level
     target directory.
 
-    A project scripts/<theme>-<name>/ must provide <name>.py with a <name>()
+    A project scripts/<composer>-<name>/ must provide <name>.py with a <name>()
     function returning a float array of shape (frames, CHANNELS) at RATE, e.g.
-    scripts/nature-chirping00/chirping00.py:chirping00(). Projects can sit one
-    folder deeper, e.g. simplified/handel-messiah-44-hallelujah; their output
+    scripts/bach-prelude/prelude.py:prelude(). Projects can sit one folder
+    deeper, e.g. simplified/handel-messiah-44-hallelujah; their output
     still goes straight into the target directory (see export_name).
     """
     args = sys.argv[1:]

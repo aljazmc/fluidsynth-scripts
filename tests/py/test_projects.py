@@ -3,22 +3,18 @@ without running it. Run: python3 -m unittest discover tests/py
 
 - the folder holds <name>.py with a <name>() function that takes no arguments
 - it imports only the standard library, NumPy, common and its own modules
-- a soundscape is reproducible: its randomness comes from one
-  numpy.random.default_rng(SEED), and its settings come first
-- every soundscape scene has its ten takes, each with its own seed
-- the README counts the projects right
+- it is reproducible: it has a SEED, and its randomness only comes from
+  numpy.random.default_rng(seed)
+- the README counts the projects right, and lists each of them
 """
 import ast
 import re
 import sys
 import unittest
-from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / "scripts"
-TAKES = [f"{take:02}" for take in range(10)]
-THEMES = ("cyberpunk", "nature", "steampunk")
 
 
 def projects():
@@ -32,7 +28,6 @@ def projects():
 
 
 PROJECTS = projects()
-SOUNDSCAPES = {k: v for k, v in PROJECTS.items() if k.startswith("soundscapes/")}
 
 
 def parse(path):
@@ -56,7 +51,6 @@ class ProjectTest(unittest.TestCase):
 
     def test_there_are_projects(self):
         self.assertGreater(len(PROJECTS), 0)
-        self.assertGreater(len(SOUNDSCAPES), 0)
 
     def test_each_has_its_function(self):
         for project, folder in PROJECTS.items():
@@ -89,54 +83,32 @@ class ProjectTest(unittest.TestCase):
                             self.assertIn(top, allowed | own, f"line {node.lineno}: import {module}")
 
 
-class SoundscapeTest(unittest.TestCase):
+class ReproducibleTest(unittest.TestCase):
 
-    def test_names(self):
-        pattern = re.compile(rf"soundscapes/({'|'.join(THEMES)})-[a-z]+\d\d$")
-        for project in SOUNDSCAPES:
-            with self.subTest(project=project):
-                self.assertRegex(project, pattern)
-
-    def test_every_scene_has_ten_takes_with_their_own_seeds(self):
-        scenes = defaultdict(dict)
-        for project, folder in SOUNDSCAPES.items():
-            scene, take = project[:-2], project[-2:]
-            name = folder.name.rsplit("-", 1)[-1]
-            scenes[scene][take] = settings(parse(folder / f"{name}.py")).get("SEED")
-        for scene, takes in scenes.items():
-            with self.subTest(scene=scene):
-                self.assertEqual(sorted(takes), TAKES)
-                seeds = list(takes.values())
-                self.assertEqual(len(set(seeds)), len(seeds), f"seeds repeat: {takes}")
-
-    def test_settings(self):
-        for project, folder in SOUNDSCAPES.items():
+    def test_each_has_its_seed(self):
+        for project, folder in PROJECTS.items():
             with self.subTest(project=project):
                 name = folder.name.rsplit("-", 1)[-1]
-                found = settings(parse(folder / f"{name}.py"))
-                seconds, seed, fade = (found.get(k) for k in ("SECONDS", "SEED", "FADE"))
-                self.assertIsInstance(seed, int, "SEED must be an int")
-                self.assertIsInstance(seconds, (int, float), "SECONDS must be a number")
-                self.assertTrue(10 <= seconds <= 600, f"SECONDS = {seconds}")
-                self.assertIsInstance(fade, (int, float), "FADE must be a number")
-                self.assertTrue(0 <= fade <= seconds / 2, f"FADE = {fade}, SECONDS = {seconds}")
+                self.assertIsInstance(settings(parse(folder / f"{name}.py")).get("SEED"), int,
+                                      "SEED must be an int")
 
     def test_randomness_comes_from_the_seed(self):
         # anything else would give another sound on every run
-        for project, folder in SOUNDSCAPES.items():
-            with self.subTest(project=project):
-                name = folder.name.rsplit("-", 1)[-1]
-                tree = parse(folder / f"{name}.py")
-                rngs = []
-                for node in ast.walk(tree):
-                    if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Attribute) \
-                            and node.value.attr == "random":
-                        self.assertEqual(node.attr, "default_rng",
-                                         f"line {node.lineno}: np.random.{node.attr}")
-                    if isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "default_rng":
-                        rngs.append(node)
-                self.assertEqual(len(rngs), 1, "one default_rng(SEED)")
-                self.assertEqual(ast.unparse(rngs[0].args[0]) if rngs[0].args else "", "SEED")
+        for project, folder in PROJECTS.items():
+            for path in folder.glob("*.py"):
+                with self.subTest(project=project, file=path.name):
+                    for node in ast.walk(parse(path)):
+                        if isinstance(node, ast.Import):
+                            self.assertNotIn("random", [alias.name for alias in node.names])
+                        if isinstance(node, ast.ImportFrom):
+                            self.assertNotIn(node.module, ("random", "numpy.random"))
+                        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Attribute) \
+                                and node.value.attr == "random":
+                            self.assertEqual(node.attr, "default_rng",
+                                             f"line {node.lineno}: np.random.{node.attr}")
+                        if isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "default_rng":
+                            self.assertIn(ast.unparse(node.args[0]) if node.args else "",
+                                          ("SEED", "seed"), f"line {node.lineno}: no seed")
 
 
 class ReadmeTest(unittest.TestCase):
@@ -155,14 +127,10 @@ class ReadmeTest(unittest.TestCase):
 
     def test_counts_the_projects_right(self):
         readme = " ".join((ROOT / "README.md").read_text().split()).lower()
-        scenes = len({p[:-2] for p in SOUNDSCAPES})
         # (what the README counts, as a regex after the number; the count)
         claims = {
             r"projects[:.]": len(PROJECTS),
-            r"arrangements of classical music": len(PROJECTS) - len(SOUNDSCAPES),
-            r"ambient soundscapes": len(SOUNDSCAPES),
-            r"ambient scenes": scenes,
-            r"scenes</summary>": scenes,
+            r"arrangements of classical music": len(PROJECTS),
         }
         number = rf"\d+|(?:{'|'.join(self.WORDS)})(?:-\w+)?"
         for claim, count in claims.items():
@@ -171,6 +139,18 @@ class ReadmeTest(unittest.TestCase):
                 self.assertTrue(found, f"the README never counts its {claim}")
                 wrong = [n for n in found if n not in (str(count), self.spell(count))]
                 self.assertEqual(wrong, [], f"the README counts {count} as {wrong}")
+
+    def test_lists_every_project(self):
+        readme = (ROOT / "README.md").read_text()
+        for project, folder in PROJECTS.items():
+            with self.subTest(project=project):
+                self.assertRegex(readme, rf"(?m)^\| {re.escape(folder.name)} \|")
+
+    def test_links_to_every_file_of_the_gallery(self):
+        readme = (ROOT / "README.md").read_text()
+        linked = set(re.findall(r"\((gallery/[^)]+)\)", readme))
+        there = {p.relative_to(ROOT).as_posix() for p in (ROOT / "gallery").iterdir()}
+        self.assertEqual(linked, there)
 
 
 if __name__ == "__main__":
