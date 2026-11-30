@@ -101,10 +101,92 @@ clean() {
 
 }
 
+taken() {
+
+    # needs python3; without it every name passes
+    command -v python3 > /dev/null || return 1
+    python3 -I -c '
+import importlib.util, keyword, sys
+name = sys.argv[1]
+sys.path.append("scripts")
+spec = importlib.util.find_spec(name)
+# a folder without __init__.py has no origin and takes no name
+sys.exit(0 if keyword.iskeyword(name) or spec and spec.origin else 1)
+' "$1"
+
+}
+
+new() {
+
+    # the part of the folder name after its last hyphen is the module and the
+    # function, so it must be a Python name that no other module has
+    local LC_ALL=C dir="scripts/$1" folder=${1##*/} name
+    name=${folder##*-}
+
+    if ! [[ "$1" =~ ^([A-Za-z0-9][A-Za-z0-9_-]*/)?[A-Za-z0-9][A-Za-z0-9_-]*$ && "$name" =~ ^[A-Za-z][A-Za-z0-9_]*$ ]]; then
+        echo "Bad project name: $1 (use letters, digits, _ and -, and a Python name after the last -)" >&2
+        exit 1
+    fi
+
+    case "$1" in
+        all|clean|new)
+            echo "Bad project name: $1 is a command" >&2
+            exit 1
+            ;;
+    esac
+
+    # the names the template uses itself
+    case "$name" in
+        BEAT|NOTES|PIANO|SEED|Score|TAIL|np)
+            echo "Bad project name: the template uses $name" >&2
+            exit 1
+            ;;
+    esac
+
+    if taken "$name"; then
+        echo "Bad project name: $name is a Python keyword or another module" >&2
+        exit 1
+    fi
+
+    if [ -e "$dir" ]; then
+        echo "$dir already exists" >&2
+        exit 1
+    fi
+
+    mkdir -p "$dir" || exit 1
+
+    cat << EOF > "$dir/$name.py"
+import numpy as np
+
+from common import Score
+
+SEED = 0
+PIANO = 0  # General MIDI program, zero-based
+BEAT = 0.5  # seconds
+NOTES = (60, 64, 67, 72, 67, 64, 60)  # MIDI note numbers, one per beat
+TAIL = 2  # seconds for the last note to ring
+
+
+def $name():
+    rng = np.random.default_rng(SEED)
+    score = Score()
+    score.program(0, PIANO)
+    for i, pitch in enumerate(NOTES):
+        velocity = int(rng.integers(80, 100))
+        score.note(i * BEAT, BEAT, 0, pitch, velocity)
+    return score.render(len(NOTES) * BEAT + TAIL)
+EOF
+
+    echo "Created $dir/$name.py"
+    echo "Build it with: $0 $1 mp3"
+
+}
+
 usage() {
 
     local IFS="|"
     echo "You should use: $0 clean" >&2
+    echo "            or: $0 new <project>" >&2
     echo "            or: $0 {all|<project>} {all|npy|${FORMATS[*]}}" >&2
     echo "            or: $0 {all|<project>} clean" >&2
     echo "            or: $0 {all|<project>} {npy|${FORMATS[*]}} clean" >&2
@@ -134,6 +216,7 @@ valid_format() {
 }
 
 [ "$1" = "clean" ] && [ $# -eq 1 ] && { clean; exit; }
+[ "$1" = "new" ] && [ $# -eq 2 ] && { new "$2"; exit; }
 
 # "<group> all ..." works like "all ...", limited to the projects in that group
 group=""

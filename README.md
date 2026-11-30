@@ -78,6 +78,7 @@ The audio is written to `build/beethoven-fur-elise.mp3`.
 
 <!-- readme: skip -->
 ```sh
+./project.sh new <project>               # make a project from a template
 ./project.sh <project> <format>          # build one format
 ./project.sh <project> all               # build every format
 ./project.sh all <format>                # build every project
@@ -164,6 +165,14 @@ A project is a folder holding `<name>.py` with a function `<name>()`, where
 `<name>` is the part of the folder name after its last hyphen. It returns a
 float array of shape `(frames, 2)` at 48 kHz. A project needs nothing
 outside its folder, apart from `scripts/common.py`.
+
+`./project.sh new example-tune00` starts a project: it makes
+`scripts/example-tune00/` with a minimal `tune00.py` that
+builds right away
+(a few piano notes), to be changed into the real thing.
+A group can be named too, e.g. `./project.sh new simplified/example-tune00`.
+The tests ask for every project to be listed here, so add it to a table and
+to the counts in this README.
 
 ### Simplified
 
@@ -270,6 +279,8 @@ projects and stand-ins for `python3`, `fluidsynth` and `ffmpeg` (see
 
 - `tests/sh/test_project.sh` checks that `project.sh` rejects bad arguments
   with its usage and exit code 1.
+- `tests/sh/test_new.sh` checks that `project.sh new` makes a valid project and
+  rejects names that can't be one.
 - `tests/sh/test_formats.sh` checks that the formats of `project.sh`, the
   exporters in `scripts/` and the Formats table of this README agree, and
   that each exporter writes its own extension.
