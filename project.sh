@@ -97,7 +97,7 @@ process() {
 clean() {
 
     find . -type d -name __pycache__ -prune -exec rm -rf {} +
-    rm -rf build npy
+    rm -rf build npy .cache .config .ruff_cache
 
 }
 
