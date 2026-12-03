@@ -101,9 +101,9 @@ A project is named by its path inside `scripts/`, and a group is a folder of
 projects, such as `simplified`. Outputs stay flat: `simplified/<name>` goes to
 `build/<name>.<format>`, and other groups keep their name as a prefix, e.g.
 `transcribed/<name>` would go to `build/transcribed-<name>.<format>`. Existing
-outputs are skipped, so clean them to rebuild. Run `./project.sh` from the
-repository root. Without arguments, it prints the usage with every format,
-group and project.
+outputs are skipped, so clean them to rebuild. `project.sh` runs from any
+directory, and always writes into the repository. Without arguments, it prints
+the usage with every format, group and project.
 
 ### Formats
 
@@ -234,9 +234,8 @@ NumPy, as in a virtual environment without it. On Debian and Ubuntu install
 on the `PATH`.
 
 **The usage is printed instead of building.** Name a project with its group,
-`simplified/beethoven-fur-elise` rather than `beethoven-fur-elise`. If it also
-says `find: 'scripts': No such file or directory`, run it from the repository
-root.
+`simplified/beethoven-fur-elise` rather than `beethoven-fur-elise`; the
+usage lists every project by that name.
 
 **`AttributeError: module 'simplified' has no attribute 'simplified'`.** A
 group is not a project: build it with `./project.sh simplified all mp3`.

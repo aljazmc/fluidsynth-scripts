@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # project.sh runs the right exporter for each request: one project, a group,
-# every project; it skips outputs that exist, reports a failed export with
+# every project, from any directory; it skips outputs that exist, reports a failed export with
 # exit code 1, and stops when a program it needs is missing.
 #
 # Runs in a sandbox (see lib.sh) with a stand-in python3, so nothing renders.
@@ -29,6 +29,11 @@ expect_calls() {
 expect_calls "one project, one format" \
     "python3 scripts/exportmp3.py simplified/bach-prelude" \
     -- simplified/bach-prelude mp3
+
+: > calls.log
+(cd / && "$SANDBOX/project.sh" simplified/bach-prelude mp3 > /dev/null 2>&1)
+check "it runs from any directory" \
+    grep -qx "python3 scripts/exportmp3.py simplified/bach-prelude" calls.log
 
 expect_calls "npy runs savenpy.py" \
     "python3 scripts/savenpy.py transcribed/satie-gymnopedie00" \

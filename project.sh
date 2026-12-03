@@ -7,6 +7,8 @@ FORMATS=(
 
 status=0
 
+cd "$(dirname "$0")" || exit 1
+
 require() {
 
     local bin
