@@ -15,13 +15,21 @@ permissions:
   contents: read
 
 
-# On GitHub every job runs on ubuntu-latest. act, on localhost, runs the jobs that
-# need FluidSynth in aljazmc/fluidsynth-alpine or -debian and the others in
-# aljazmc/actions-alpine or -debian (see .actrc and .github/act.sh).
+# On GitHub every job runs on ubuntu-26.04, and the jobs that need FluidSynth in
+# a container of aljazmc/fluidsynth-debian:2.4.4-20261130, pinned by digest, with
+# FluidSynth 2.4, FFmpeg 7.1 and NumPy 2.2 of Debian 13: raise it by hand, to a
+# tag and digest on Docker Hub, in ci.yml and build.yml. act, on localhost, runs
+# the jobs that need FluidSynth in aljazmc/fluidsynth-alpine or -debian and the
+# others in aljazmc/actions-alpine or -debian (see .actrc and .github/act.sh),
+# and no container.
 jobs:
   build:
-    runs-on: ${{ github.actor == 'nektos/act' && 'fluidsynth' || 'ubuntu-latest' }}
+    runs-on: ${{ github.actor == 'nektos/act' && 'fluidsynth' || 'ubuntu-26.04' }}
     timeout-minutes: 60
+    container:
+      image: ${{ github.actor != 'nektos/act' && 'aljazmc/fluidsynth-debian:2.4.4-20261130@sha256:b9763e4caa8770502f11057ec1f69dcbe075ebb44dc194f9e7d499a4dbc3a048' || '' }}
+      # the checkout belongs to the runner's user, whom root can write for
+      options: --user root
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

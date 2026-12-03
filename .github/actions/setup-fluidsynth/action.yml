@@ -1,32 +1,38 @@
 name: Set up FluidSynth
 description: >
-  Install what the scripts need from Ubuntu: FluidSynth, the soundfonts of the
-  README, FFmpeg and NumPy; fail when a tool is not of a supported series (see
-  .github/check_tools.sh).
+  Install what the scripts need from Ubuntu, unless FluidSynth is there:
+  FluidSynth, the soundfonts of the README, FFmpeg and NumPy; fail when a tool
+  is not of a supported series (see .github/check_tools.sh).
 
-# act runs the jobs in images that bring all of it, so nothing is installed there
+# act runs the jobs in images that bring all of it but TimGM6mb, and CI on
+# GitHub in aljazmc/fluidsynth-debian: only TimGM6mb is added there
 runs:
   using: composite
   steps:
     - name: Install FluidSynth, soundfonts, FFmpeg and NumPy
-      if: ${{ !env.ACT }}
       shell: bash
       run: |
+        if command -v fluidsynth > /dev/null; then
+          echo "FluidSynth is installed: $(fluidsynth --version 2> /dev/null | head -1)"
+          exit 0
+        fi
         sudo apt-get update
         sudo apt-get install -y --no-install-recommends \
           ffmpeg fluid-soundfont-gm fluidsynth python3-numpy timgm6mb-soundfont
-    - name: Find the soundfonts in the images of act
-      if: ${{ env.ACT }}
+    - name: Find the soundfonts in the images
       shell: bash
       run: |
         # Alpine has TimGM6mb only, in another folder, and Debian FluidR3 only
-        if command -v apk; then
-          doas mkdir -p /usr/share/sounds/sf2
-          doas ln -sf /usr/share/soundfonts/TimGM6mb.sf2 /usr/share/sounds/sf2/
+        [ -f /usr/share/sounds/sf2/TimGM6mb.sf2 ] && exit 0
+        as_root=sudo
+        command -v doas > /dev/null && as_root=doas
+        [ "$(id -u)" -eq 0 ] && as_root=
+        if command -v apk > /dev/null; then
+          $as_root mkdir -p /usr/share/sounds/sf2
+          $as_root ln -sf /usr/share/soundfonts/TimGM6mb.sf2 /usr/share/sounds/sf2/
           echo "SOUNDFONT=/usr/share/sounds/sf2/TimGM6mb.sf2" >> "$GITHUB_ENV"
         else
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends timgm6mb-soundfont
+          "$GITHUB_ACTION_PATH/../../install.sh" timgm6mb-soundfont timgm6mb-soundfont
         fi
     - name: Check that the tools are of a supported series
       shell: bash

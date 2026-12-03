@@ -1,12 +1,13 @@
 #!/bin/bash
 
 # Fail unless FluidSynth, FFmpeg and NumPy are of a supported series. Any patch
-# release of a series matches. The runner is ubuntu-latest, so this is what
-# notices when Ubuntu moves on to versions that were never tested:
+# release of a series matches. CI pins its tools in an image, so this is what
+# notices when a raised image, or a local install, brings versions that were
+# never tested:
 #
 #                  FluidSynth  FFmpeg  NumPy
-#   Ubuntu 26.04   2.4         8.0     2.3    ubuntu-latest
-#   Debian 13      2.4         7.1     2.2    aljazmc/fluidsynth-debian
+#   Ubuntu 26.04   2.4         8.0     2.3
+#   Debian 13      2.4         7.1     2.2    aljazmc/fluidsynth-debian, CI on GitHub
 #   Alpine 3.24    2.5         8.1     2.4    aljazmc/fluidsynth-alpine
 #
 # After trying the new versions, add them here.

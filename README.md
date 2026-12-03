@@ -360,7 +360,12 @@ GitHub Actions runs the linters, the tests, both checks and the rendering of
 Für Elise and Neptune on every push and pull request, see
 [.github/workflows/ci.yml](.github/workflows/ci.yml), and builds every
 project once a week, see
-[.github/workflows/build.yml](.github/workflows/build.yml).
+[.github/workflows/build.yml](.github/workflows/build.yml). The jobs that need
+FluidSynth run in a container of `aljazmc/fluidsynth-debian`, pinned by tag and
+digest, with FluidSynth 2.4, FFmpeg 7.1 and NumPy 2.2, and check that they are
+of a supported series (see `.github/check_tools.sh`). Dependabot proposes
+updates of the actions every month; the runner is pinned to `ubuntu-26.04`, and
+the images by hand.
 
 ### CI on localhost
 
@@ -376,8 +381,10 @@ gh act -j test-python     # one job
 
 The jobs that need FluidSynth run in `aljazmc/fluidsynth-alpine` or
 `aljazmc/fluidsynth-debian`, the others in `aljazmc/actions-alpine` or
-`aljazmc/actions-debian` (see `.actrc`). act can't fall back to another image, so
-only `.github/act.sh` tries Debian. On GitHub every job runs on `ubuntu-latest`.
+`aljazmc/actions-debian` (see `.actrc`), pinned by tag and digest in `.actrc`
+and `.github/act.sh`: raise them there by hand. act can't fall back to another
+image, so only `.github/act.sh` tries Debian. On GitHub every job runs on
+`ubuntu-26.04`, and the actions are pinned by commit.
 
 ## License
 
