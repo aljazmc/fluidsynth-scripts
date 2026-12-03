@@ -2,7 +2,8 @@
 #
 # Every format of project.sh really exports: runs ./project.sh <project> <format>
 # in a temporary copy of the scripts, and checks each output with ffprobe: its
-# codec, 48 kHz stereo, its length, and that it decodes without errors. Every
+# codec, 48 kHz stereo, its length, that it decodes without errors, and that
+# its comment says what made it, where its container has one. Every
 # format needs a codec here, so a new format can't go untested.
 #
 # Needs FluidSynth, a soundfont, NumPy, FFmpeg and ffprobe. It renders, so it is
@@ -72,6 +73,19 @@ decodes() {
 
 }
 
+# says_what_made_it <format> <file>: the project, the seed and the soundfont,
+# in the comment of every container that has one (see provenance() of
+# scripts/common.py); raw streams, AU and W64 have none
+says_what_made_it() {
+
+    case "$1" in
+        aac | ac3 | au | dts | eac3 | mp2 | w64) return 0 ;;
+    esac
+    ffprobe -v error -show_entries format_tags=comment:stream_tags=comment \
+        -of default=noprint_wrappers=1:nokey=1 "$2" | grep -q "seed .*, soundfont "
+
+}
+
 # valid <format> <file> <seconds>
 valid() {
 
@@ -81,7 +95,7 @@ valid() {
     if [ "$1" = mp4 ]; then
         [ "$(probe v:0 stream=codec_name,width,height "$2")" = "h264 640 360" ] || return 1
     fi
-    lasts "$2" "$3" && decodes "$2"
+    lasts "$2" "$3" && decodes "$2" && says_what_made_it "$1" "$2"
 
 }
 

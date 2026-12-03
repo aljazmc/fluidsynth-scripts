@@ -210,8 +210,12 @@ note velocity.
 **`soundfont not found: /usr/share/sounds/sf2/FluidR3_GM.sf2 (set SOUNDFONT)`.**
 The default is where Debian and Ubuntu put it: install `fluid-soundfont-gm`
 there. Elsewhere, point `SOUNDFONT` at any General MIDI soundfont, as under
-Usage. Another soundfont sounds different, and outputs don't record which one
-made them.
+Usage. Another soundfont sounds different, so every output says which one
+made it, with the project and its seed, in its comment, e.g. `fluidsynth-scripts
+simplified/beethoven-fur-elise, seed 1810, soundfont FluidR3_GM.sf2` (see
+`ffprobe -show_entries format_tags=comment:stream_tags=comment`). The raw
+streams `aac`, `ac3`, `dts`, `eac3` and `mp2`, and `au` and `w64`, have no
+place for one.
 
 **`not a SoundFont or MIDI file`, then `Created`, and the output is silent.**
 `SOUNDFONT` names a file that FluidSynth can't read. FluidSynth only warns, so

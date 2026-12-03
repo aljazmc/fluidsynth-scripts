@@ -13,6 +13,9 @@ root_dir = os.path.dirname(scripts_dir)
 RATE = 48000
 CHANNELS = 2
 SOUNDFONT = os.environ.get("SOUNDFONT", "/usr/share/sounds/sf2/FluidR3_GM.sf2")
+# what made the audio of load_project(), written into every export, as results
+# differ by soundfont (see provenance())
+MADE_BY = {}
 
 TICKS_PER_BEAT = 480
 TEMPO = 500000  # microseconds per beat, 120 bpm
@@ -238,7 +241,9 @@ def load_project(target):
 
     name = project.rsplit("-", 1)[-1]
     sys.path.insert(0, project_dir)
-    audio = getattr(importlib.import_module(name), name)()
+    module = importlib.import_module(name)
+    audio = getattr(module, name)()
+    MADE_BY.update(project=project, seed=getattr(module, "SEED", None))
 
     audio = np.asarray(audio, dtype=np.float32)
     if audio.ndim != 2 or audio.shape[1] != CHANNELS:
@@ -259,11 +264,26 @@ def export_name(project):
     return name if folder in ("", "simplified") else folder.replace("/", "-") + "-" + name
 
 
+def provenance():
+    """What made the audio, to rebuild it: the soundfont, and the project and
+    seed of load_project(), e.g. "fluidsynth-scripts simplified/beethoven-fur-elise,
+    seed 1810, soundfont FluidR3_GM.sf2"."""
+    parts = ["fluidsynth-scripts"]
+    if MADE_BY.get("project"):
+        parts[0] += " " + MADE_BY["project"]
+    if MADE_BY.get("seed") is not None:
+        parts.append(f"seed {MADE_BY['seed']}")
+    parts.append(f"soundfont {os.path.basename(SOUNDFONT)}")
+    return ", ".join(parts)
+
+
 def ffmpeg_export(audio, path, *args):
-    """Encode float32 stereo audio with ffmpeg; args select codec/options."""
+    """Encode float32 stereo audio with ffmpeg; args select codec/options. The
+    comment of the file says what made it (see provenance()), in the formats
+    whose container has one."""
     subprocess.run(
         ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
          "-f", "f32le", "-ar", str(RATE), "-ac", str(CHANNELS), "-i", "pipe:0",
-         *args, path],
+         *args, "-metadata", f"comment={provenance()}", path],
         input=audio.astype("<f4").tobytes(), check=True
     )
