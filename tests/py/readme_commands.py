@@ -44,7 +44,10 @@ SAMPLE = (
 PRELUDE = r"""
 git() {
     if [ "$1" = clone ]; then
-        command git clone -q "$README_ROOT" "$(basename "${2%.git}")"
+        # the repository is the last argument, after options such as --depth 1
+        local url
+        for url; do :; done
+        command git clone -q "$README_ROOT" "$(basename "${url%.git}")"
     else
         command git "$@"
     fi

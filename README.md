@@ -58,12 +58,14 @@ settings of the `mp4` format, at a lower video bitrate;
 ## Quick start
 
 ```sh
-git clone https://github.com/aljazmc/fluidsynth-scripts.git
+git clone --depth 1 https://github.com/aljazmc/fluidsynth-scripts.git
 cd fluidsynth-scripts
 ./project.sh simplified/beethoven-fur-elise mp3
 ```
 
-The audio is written to `build/beethoven-fur-elise.mp3`.
+The audio is written to `build/beethoven-fur-elise.mp3`. `--depth 1` fetches
+about 18 MB instead of the 100 MB of the whole history, with its earlier videos
+and soundscapes; clone without it to have every commit.
 
 ## Requirements
 
