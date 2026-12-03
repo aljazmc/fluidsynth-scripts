@@ -28,7 +28,9 @@ The loudest 45 seconds of each movement of *The Planets*, as videos with a
 scrolling spectrogram above the waveform of each channel. Click a picture to
 watch and listen. They were rendered with the FluidR3_GM soundfont and the
 settings of the `mp4` format, at a lower video bitrate;
-`./project.sh <project> mp4` makes the whole movement.
+`./project.sh <project> mp4` makes the whole movement. Every piece, complete,
+plays on the [listening page](https://aljazmc.github.io/fluidsynth-scripts/)
+from the latest release.
 
 | | |
 | --- | --- |
@@ -299,6 +301,8 @@ projects and stand-ins for `python3`, `fluidsynth` and `ffmpeg` (see
 - `tests/sh/test_run.sh` checks that `project.sh` runs the right exporter
   for a project, a group and `all`, skips existing outputs, reports a
   failed export with exit code 1 and stops when a program is missing.
+- `tests/sh/test_next_version.sh` and `tests/sh/test_release_notes.sh` check
+  the version that the commits ask for and the notes of a release.
 
 The Python tests run on plain Python, one test a file in `tests/py/tests/`,
 so a failure names the one thing that broke; run one with e.g.
@@ -371,6 +375,21 @@ digest, with FluidSynth 2.4, FFmpeg 7.1 and NumPy 2.2, and check that they are
 of a supported series (see `.github/check_tools.sh`). Dependabot proposes
 updates of the actions every month; the runner is pinned to `ubuntu-26.04`, and
 the images by hand.
+
+### Releases
+
+The commits follow [Conventional Commits](https://www.conventionalcommits.org/).
+After CI passes on `main`,
+[.github/workflows/tag.yml](.github/workflows/tag.yml) tags the version they
+ask for (`feat` raises the minor version, `fix` and the others the patch, a
+breaking change the major; see `.github/next_version.sh`), and
+[.github/workflows/release.yml](.github/workflows/release.yml) builds the Opus
+file of every arrangement from the tag in the same container and publishes
+them as a release, with notes written from the commits since the version
+before (see `.github/release_notes.sh`). Then
+[.github/workflows/pages.yml](.github/workflows/pages.yml) publishes them on
+the [listening page](https://aljazmc.github.io/fluidsynth-scripts/), a player
+for each piece (see `.github/listening_page.py`).
 
 ### CI on localhost
 
