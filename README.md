@@ -258,13 +258,16 @@ python3 -m unittest discover tests/py           # the Python scripts
 
 <!-- readme: sample -->
 ```sh
-RENDER=all python3 tests/py/test_audio.py       # render every project and check how it sounds
-RENDER='simplified/holst-*' python3 tests/py/test_audio.py
+# render every project and check how it sounds
+RENDER=all python3 -m unittest discover tests/py -p test_projects_suit_laptop_speakers.py
+RENDER='simplified/holst-*' python3 -m unittest discover tests/py -p test_projects_suit_laptop_speakers.py
 ```
 
-The tests need bash, Python and NumPy, and the loudness and frequency
-tests need FFmpeg too. None of them writes outputs, and only the loudness
-and frequency tests on the projects render anything.
+The tests are split by language: `tests/sh/` tests `project.sh` with bash,
+`tests/py/` tests the Python scripts. They need bash, Python and NumPy, and
+the loudness and frequency tests need FFmpeg too. None of them writes
+outputs, and only the loudness and frequency test on the projects renders
+anything.
 
 Two more checks render for real, so they are not among the tests above:
 
@@ -275,12 +278,14 @@ Two more checks render for real, so they are not among the tests above:
 
 The tests of `project.sh` run it in a temporary sandbox, with a few fake
 projects and stand-ins for `python3`, `fluidsynth` and `ffmpeg` (see
-`tests/sh/lib.sh`), so they never touch `build/` or `npy/`:
+`tests/sh/lib.sh` and `tests/sh/fake/`), so they never touch `build/` or
+`npy/`:
 
 - `tests/sh/test_project.sh` checks that `project.sh` rejects bad arguments
   with its usage and exit code 1.
-- `tests/sh/test_new.sh` checks that `project.sh new` makes a valid project and
-  rejects names that can't be one.
+- `tests/sh/test_new.sh` checks that `project.sh new` makes a valid project
+  from `scripts/template.py` and rejects names that can't be one (see
+  `scripts/name_taken.py`).
 - `tests/sh/test_formats.sh` checks that the formats of `project.sh`, the
   exporters in `scripts/` and the Formats table of this README agree, and
   that each exporter writes its own extension.
@@ -290,32 +295,44 @@ projects and stand-ins for `python3`, `fluidsynth` and `ffmpeg` (see
   for a project, a group and `all`, skips existing outputs, reports a
   failed export with exit code 1 and stops when a program is missing.
 
-The Python tests:
+The Python tests run on plain Python, one test a file in `tests/py/tests/`,
+so a failure names the one thing that broke; run one with e.g.
+`python3 -m unittest discover tests/py -p test_tempo.py`. The code they share
+lives next to them in `tests/py/`, and what runs in a process of its own is a
+script there too (`record_arrangement.py`, `render_project.py`):
 
-- `tests/py/test_projects.py` reads every project without running it: each
-  has its `<name>()` function and its `SEED`, imports only the standard
-  library, NumPy, `common` and its own modules, and takes its randomness
-  from `default_rng(seed)` alone. It also checks that this README counts
-  the projects right, lists each of them and links to every file of
-  `gallery/`.
-- `tests/py/test_notation.py` checks the notation of `piano.py` (pitches,
-  chords, durations, ties, dynamics, meters, tempo), and plays every
-  arrangement with FluidSynth swapped for a recorder of the MIDI events:
-  every bar must fill its meter, and every event must be valid MIDI with
-  each note started and stopped. It needs neither FluidSynth nor a
-  soundfont.
-- `tests/py/test_midi.py` reads back the files `write_midi()` writes, with
-  a small parser of the Standard MIDI File format, and checks the events
-  of `Score`.
-- `tests/py/test_common.py` checks `varlen()`, the MIDI variable-length
-  numbers, against the examples in the Standard MIDI File specification,
-  and the mastering: `loudness()` against the levels of test tones in
-  ITU-R BS.1770, and that `limit()` and `master()` keep the true peak below
-  the ceiling.
-- `tests/py/test_audio.py` checks that a project suits typical laptop
-  speakers. It measures it with FFmpeg's EBU R128 meter (ITU-R BS.1770),
-  first as it is and then through filters that drop what small drivers
-  can't play, below 150 Hz and above 16 kHz (24 dB per octave):
+- The projects, read from their source without running them
+  (`project_sources.py`): `test_there_are_projects`,
+  `test_each_project_has_its_function` (`<name>()`, without arguments),
+  `test_each_project_has_its_seed`, `test_imports_stay_inside_the_project`
+  (the standard library, NumPy, `common` and its own modules only) and
+  `test_randomness_comes_from_the_seed` (`default_rng(seed)` alone). And
+  this README: `test_readme_counts_the_projects_right`,
+  `test_readme_lists_every_project` and
+  `test_readme_links_to_every_file_of_the_gallery`.
+- The notation of `piano.py` (`pianos.py`), on each distinct copy:
+  `test_pitch_names`, `test_durations_are_sticky`,
+  `test_chords_marks_and_rests`, `test_ties_join_notes_of_the_same_pitch`,
+  `test_bars_must_fill_the_meter`, `test_bad_tokens_fail_with_the_bar`,
+  `test_dynamics_and_hairpins` and `test_tempo`.
+  `test_arrangements_play_valid_midi` plays every arrangement with
+  FluidSynth swapped for a recorder of the MIDI events: every bar must fill
+  its meter, and every event must be valid MIDI with each note started and
+  stopped. It needs neither FluidSynth nor a soundfont.
+- MIDI: `test_write_midi_*` and `test_note_off_comes_before_note_on_at_the_same_time`
+  read back the files `write_midi()` writes, with a small parser of the
+  Standard MIDI File format (`midi_reader.py`); `test_score_*` check the
+  events of `Score`; `test_varlen_matches_the_midi_specification` checks the
+  MIDI variable-length numbers against the examples in the specification.
+- The mastering of `scripts/common.py` (`load_common.py`): `test_loudness_*`
+  against the levels of test tones in ITU-R BS.1770, `test_true_peaks_*`,
+  and `test_limit_*` and `test_master_*`, which keep the true peak below the
+  ceiling.
+- `test_projects_suit_laptop_speakers` checks that a project suits typical
+  laptop speakers. It measures it with FFmpeg's EBU R128 meter (ITU-R
+  BS.1770, see `meter.py`), first as it is and then through filters that
+  drop what small drivers can't play, below 150 Hz and above 16 kHz (24 dB
+  per octave):
 
   | Check | Limit |
   | --- | --- |
@@ -325,16 +342,17 @@ The Python tests:
   | Loudness lost without the bass below 150 Hz | at most 6 LU |
   | Loudness lost without what lies above 16 kHz | at most 0.5 LU |
 
-  The checks on the meter itself, with test tones, always run. The checks
-  on the projects render them, so they only run with `RENDER` set to `all`
-  or to a pattern of projects; `JOBS` sets how many render at once. Six of
-  the Planets, all but Neptune, go beyond the loudness range for now.
+  It renders the projects, so it only runs with `RENDER` set to `all` or to
+  a pattern of projects; `JOBS` sets how many render at once. Six of the
+  Planets, all but Neptune, go beyond the loudness range for now. The tests
+  of the meter itself, `test_meter_reads_a_tone_at_its_level` and
+  `test_a_*_tone_*` with test tones, always run.
 
 Lint the code with [ShellCheck](https://www.shellcheck.net/) and
 [Ruff](https://docs.astral.sh/ruff/):
 
 ```sh
-shellcheck project.sh tests/sh/*.sh .github/*.sh
+shellcheck project.sh tests/sh/*.sh tests/sh/fake/* .github/*.sh
 ruff check .
 ```
 

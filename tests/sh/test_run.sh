@@ -51,7 +51,7 @@ python3 scripts/exportwav.py transcribed/satie-gymnopedie01" \
 
 : > calls.log
 ./project.sh solo-piece all > /dev/null 2>&1
-formats=$(sed -n '/^FORMATS=(/,/^)/p' project.sh | sed '1d;$d' | wc -w)
+formats=$(formats | wc -l)
 check "<project> all runs every format and npy ($((formats + 1)) exports)" \
     [ "$(wc -l < calls.log)" -eq $((formats + 1)) ]
 

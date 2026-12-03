@@ -22,8 +22,7 @@ for tool in fluidsynth ffmpeg ffprobe; do
     command -v "$tool" > /dev/null || { echo "$tool is required but was not found" >&2; exit 1; }
 done
 
-# the FORMATS array of project.sh, without running it
-mapfile -t formats < <(sed -n '/^FORMATS=(/,/^)/p' project.sh | sed '1d;$d' | tr -s ' ' '\n' | sed '/^$/d')
+mapfile -t formats < <(formats)
 [ "${#formats[@]}" -ge 20 ] || { echo "cannot read the FORMATS of project.sh" >&2; exit 1; }
 
 projects=("$@")
@@ -99,10 +98,8 @@ for project in "${projects[@]}"; do
         tail -n 20 export.log >&2
         continue
     fi
-    seconds=$(python3 -c 'import sys, numpy
-audio = numpy.load(sys.argv[1])
-assert audio.ndim == 2 and audio.shape[1] == 2 and audio.dtype == "float32", (audio.shape, audio.dtype)
-print(len(audio) / 48000)' "npy/$name.npy") || { fail "$project npy: not a float32 array of shape (frames, 2)"; continue; }
+    seconds=$(python3 "$ROOT/tests/py/npy_seconds.py" "npy/$name.npy") ||
+        { fail "$project npy: not a float32 array of shape (frames, 2)"; continue; }
     pass "$project npy -> npy/$name.npy ($seconds s)"
 
     for format in "${formats[@]}"; do

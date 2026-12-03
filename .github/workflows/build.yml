@@ -34,16 +34,16 @@ jobs:
           ./project.sh all opus || status=1
           find build -name '*.opus' -size +0 | sort | sed 's/^/- /' | tee -a "$GITHUB_STEP_SUMMARY"
           exit "$status"
-      # Six of the Planets go beyond the limits of tests/py/test_audio.py, in their
+      # Six of the Planets go beyond the limits of tests/py/meter.py, in their
       # loudness range. Remove continue-on-error once they all keep to them.
       - name: Check how every project sounds
         continue-on-error: true
         run: |
           status=0
-          python3 tests/py/test_audio.py ProjectTest > audio.log 2>&1 || status=$?
+          python3 -m unittest discover tests/py -p test_projects_suit_laptop_speakers.py > audio.log 2>&1 || status=$?
           cat audio.log
           {
-            echo "Beyond the limits of tests/py/test_audio.py: $(grep -c '^FAIL: ' audio.log || true)"
+            echo "Beyond the limits of tests/py/meter.py: $(grep -c '^FAIL: ' audio.log || true)"
             echo
             sed -nE "s/^FAIL: .*\(project='([^']+)'\).*/- \1/p" audio.log
           } >> "$GITHUB_STEP_SUMMARY"

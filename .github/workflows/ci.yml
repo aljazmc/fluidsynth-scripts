@@ -25,7 +25,7 @@ jobs:
       # and with aljazmc/actions-alpine and -debian for
       # self-hosted testing with act
       - run: shellcheck --version
-      - run: shellcheck project.sh tests/sh/*.sh .github/*.sh
+      - run: shellcheck project.sh tests/sh/*.sh tests/sh/fake/* .github/*.sh
 
   lint-ruff:
     runs-on: ubuntu-latest
@@ -83,7 +83,7 @@ jobs:
       - uses: ./.github/actions/setup-fluidsynth
       - env:
           RENDER: ${{ matrix.project }}
-        run: python3 tests/py/test_audio.py ProjectTest
+        run: python3 -m unittest discover tests/py -p test_projects_suit_laptop_speakers.py
 
   test-exports:
     # exports every format of a project and checks the files

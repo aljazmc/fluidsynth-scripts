@@ -10,8 +10,7 @@
 . "$(dirname "$0")/lib.sh"
 cd "$ROOT" || exit 1
 
-# the FORMATS array of project.sh, without running it
-mapfile -t formats < <(sed -n '/^FORMATS=(/,/^)/p' project.sh | sed '1d;$d' | tr -s ' ' '\n' | sed '/^$/d')
+mapfile -t formats < <(formats)
 
 if [ "${#formats[@]}" -lt 20 ]; then
     fail "read the FORMATS of project.sh, got ${#formats[@]}: ${formats[*]}"

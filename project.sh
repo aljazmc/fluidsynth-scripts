@@ -105,14 +105,7 @@ taken() {
 
     # needs python3; without it every name passes
     command -v python3 > /dev/null || return 1
-    python3 -I -c '
-import importlib.util, keyword, sys
-name = sys.argv[1]
-sys.path.append("scripts")
-spec = importlib.util.find_spec(name)
-# a folder without __init__.py has no origin and takes no name
-sys.exit(0 if keyword.iskeyword(name) or spec and spec.origin else 1)
-' "$1"
+    python3 -I scripts/name_taken.py "$1"
 
 }
 
@@ -155,27 +148,9 @@ new() {
 
     mkdir -p "$dir" || exit 1
 
-    cat << EOF > "$dir/$name.py"
-import numpy as np
-
-from common import Score
-
-SEED = 0
-PIANO = 0  # General MIDI program, zero-based
-BEAT = 0.5  # seconds
-NOTES = (60, 64, 67, 72, 67, 64, 60)  # MIDI note numbers, one per beat
-TAIL = 2  # seconds for the last note to ring
-
-
-def $name():
-    rng = np.random.default_rng(SEED)
-    score = Score()
-    score.program(0, PIANO)
-    for i, pitch in enumerate(NOTES):
-        velocity = int(rng.integers(80, 100))
-        score.note(i * BEAT, BEAT, 0, pitch, velocity)
-    return score.render(len(NOTES) * BEAT + TAIL)
-EOF
+    # the template is a module, scripts/template.py, whose function takes the
+    # project's name
+    sed "s/^def template():\$/def $name():/" scripts/template.py > "$dir/$name.py" || exit 1
 
     echo "Created $dir/$name.py"
     echo "Build it with: $0 $1 mp3"

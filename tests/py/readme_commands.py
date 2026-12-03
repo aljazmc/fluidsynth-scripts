@@ -10,7 +10,7 @@ in a clone of this checkout too, so they never touch its build/ and npy/.
 
 A block that follows <!-- readme: sample --> names every project or a whole
 group. It runs in a clone that only holds the projects of SAMPLE, as the others
-take minutes each and go beyond the limits of test_audio.py.
+take minutes each and go beyond the limits of tests/py/meter.py.
 
 Not one of the test_*.py tests, as it renders: CI runs it in its test-readme
 job, and locally, with the requirements of the README, ShellCheck and Ruff:
