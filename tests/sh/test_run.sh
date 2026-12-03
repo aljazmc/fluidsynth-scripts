@@ -74,7 +74,7 @@ check "and goes on with the other projects" [ "$(grep -c FAILED output.log)" -eq
 
 # no ffmpeg on the PATH: only the stand-ins and the basic tools project.sh uses
 mkdir tools
-for tool in bash find sort grep cut head paste sed; do
+for tool in bash dirname find sort grep cut head paste sed; do
     ln -s "$(command -v "$tool")" "tools/$tool"
 done
 rm bin/ffmpeg
