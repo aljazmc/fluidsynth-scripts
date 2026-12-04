@@ -2,3 +2,8 @@
 build/
 npy/
 __pycache__
+
+## coverage of the tests (see .github/coverage.sh)
+.coverage
+.coverage.*
+htmlcov/
