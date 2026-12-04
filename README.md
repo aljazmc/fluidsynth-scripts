@@ -259,8 +259,9 @@ format, so `./project.sh all all` takes hours; build one format first.
 ## Tests
 
 ```sh
-for test in tests/sh/test_*.sh; do bash "$test"; done   # project.sh
-python3 -m unittest discover tests/py           # the Python scripts
+for test in $(find tests/sh -name 'test_*.sh'); do bash "$test"; done   # project.sh
+python3 -m unittest discover tests/py   # the Python scripts
+.github/test_per_fix.sh                 # every fix since 4 December 2026 has a test
 ```
 
 <!-- readme: sample -->
@@ -303,6 +304,10 @@ projects and stand-ins for `python3`, `fluidsynth` and `ffmpeg` (see
   failed export with exit code 1 and stops when a program is missing.
 - `tests/sh/test_next_version.sh` and `tests/sh/test_release_notes.sh` check
   the version that the commits ask for and the notes of a release.
+- `tests/sh/github/test_per_fix/` checks `.github/test_per_fix.sh`, which CI
+  runs: every `fix:` commit since 4 December 2026 changes a file under
+  `tests/`, the test that failed before the fix. One test a file, in a
+  throwaway git repository (`tests/sh/helpers/history.sh`).
 
 The Python tests run on plain Python, one test a file in `tests/py/tests/`,
 so a failure names the one thing that broke; run one with e.g.
@@ -319,7 +324,7 @@ script there too (`record_arrangement.py`, `render_project.py`):
   this README: `test_readme_counts_the_projects_right`,
   `test_readme_lists_every_project` and
   `test_readme_links_to_every_file_of_the_gallery`.
-- The notation of `piano.py` (`pianos.py`), on each distinct copy:
+- The notation of `piano.py` (`pianos.py`), on the copy of every arrangement:
   `test_pitch_names`, `test_durations_are_sticky`,
   `test_chords_marks_and_rests`, `test_ties_join_notes_of_the_same_pitch`,
   `test_bars_must_fill_the_meter`, `test_bad_tokens_fail_with_the_bar`,
@@ -328,6 +333,15 @@ script there too (`record_arrangement.py`, `render_project.py`):
   FluidSynth swapped for a recorder of the MIDI events: every bar must fill
   its meter, and every event must be valid MIDI with each note started and
   stopped. It needs neither FluidSynth nor a soundfont.
+- The rest of `piano.py`, in the copies that have it (`tests/py/tests/piano/`):
+  `Piece` plays its sections one after another, rests and changes the pedal
+  at every bar, and `trill()`, `tremolo()`, `run()` and `scale()` write the
+  notes they promise.
+- What `project.sh new` builds on (`tests/py/tests/new/`): the names
+  `scripts/name_taken.py` refuses (a keyword, a module of Python or of
+  `scripts/`) and lets pass, run in the test's own process
+  (`name_taken.py`), and the arpeggio of `scripts/template.py`, with
+  `Score.render()` stood in for.
 - MIDI: `test_write_midi_*` and `test_note_off_comes_before_note_on_at_the_same_time`
   read back the files `write_midi()` writes, with a small parser of the
   Standard MIDI File format (`midi_reader.py`); `test_score_*` check the
@@ -361,7 +375,8 @@ Lint the code with [ShellCheck](https://www.shellcheck.net/) and
 [Ruff](https://docs.astral.sh/ruff/):
 
 ```sh
-shellcheck project.sh tests/sh/*.sh tests/sh/fake/* .github/*.sh
+shellcheck project.sh tests/sh/fake/* .github/*.sh
+find tests/sh -name '*.sh' -print0 | xargs -0 shellcheck -x
 ruff check .
 ```
 
@@ -372,7 +387,11 @@ project once a week, see
 [.github/workflows/build.yml](.github/workflows/build.yml). The jobs that need
 FluidSynth run in a container of `aljazmc/fluidsynth-debian`, pinned by tag and
 digest, with FluidSynth 2.4, FFmpeg 7.1 and NumPy 2.2, and check that they are
-of a supported series (see `.github/check_tools.sh`). Dependabot proposes
+of a supported series (see `.github/check_tools.sh`). `test-python` runs the
+Python tests under [coverage.py](https://coverage.readthedocs.io/)
+(`.github/coverage.sh`, `python3-coverage`) and writes the coverage of
+`scripts/` into its job summary; the exporters and `savenpy.py` are left
+out (see `.coveragerc`), as `tests/sh/exports.sh` runs them. Dependabot proposes
 updates of the actions every month; the runner is pinned to `ubuntu-26.04`, and
 the images by hand.
 
