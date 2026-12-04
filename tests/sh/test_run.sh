@@ -72,15 +72,23 @@ check "a failed export exits with 1" [ "$code" -eq 1 ]
 check "and names the project" grep -q "FAILED: exportmp3 for transcribed/satie-gymnopedie01" output.log
 check "and goes on with the other projects" [ "$(grep -c FAILED output.log)" -eq 3 ]
 
-# no ffmpeg on the PATH: only the stand-ins and the basic tools project.sh uses
+# no ffmpeg on the PATH: the stand-ins and every other program of the PATH,
+# whatever the system, linked into tools/
 mkdir tools
-for tool in bash dirname find sort grep cut head paste sed; do
-    ln -s "$(command -v "$tool")" "tools/$tool"
+IFS=: read -ra dirs <<< "$PATH"
+for dir in "${dirs[@]}"; do
+    [ "$dir" = "$SANDBOX/bin" ] && continue
+    for tool in "$dir"/*; do
+        name=${tool##*/}
+        [ -x "$tool" ] && [ "$name" != ffmpeg ] && [ ! -e "tools/$name" ] && ln -s "$tool" "tools/$name"
+    done
 done
 rm bin/ffmpeg
 PATH="$SANDBOX/bin:$SANDBOX/tools" ./project.sh simplified/bach-prelude mp3 > output.log 2>&1
 code=$?
 check "a missing program exits with 1" [ "$code" -eq 1 ]
 check "and names it" grep -q "ffmpeg is required" output.log
+# what it said instead, for a failure on another system
+grep -q "ffmpeg is required" output.log || sed 's/^/    | /' output.log >&2
 
 finish
