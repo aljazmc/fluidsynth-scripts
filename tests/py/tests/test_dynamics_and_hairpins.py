@@ -1,7 +1,7 @@
 """In the notation of piano.py dynamics set the velocity, hairpins move it
 gradually to the next dynamic, and mf is the default.
 
-Every distinct piano.py of the arrangements is tested on its own.
+The piano.py of every arrangement is tested on its own.
 
 Run: python3 -m unittest discover tests/py -p test_dynamics_and_hairpins.py
 """

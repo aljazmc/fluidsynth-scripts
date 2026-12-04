@@ -1,7 +1,7 @@
 """In the notation of piano.py a tie joins a note to the next one of the
 same pitch.
 
-Every distinct piano.py of the arrangements is tested on its own.
+The piano.py of every arrangement is tested on its own.
 
 Run: python3 -m unittest discover tests/py -p test_ties_join_notes_of_the_same_pitch.py
 """

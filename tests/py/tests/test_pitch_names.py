@@ -1,7 +1,7 @@
 """piano.py reads pitch names and MIDI numbers, names every MIDI number so it
 reads back, and rejects names it doesn't know.
 
-Every distinct piano.py of the arrangements is tested on its own.
+The piano.py of every arrangement is tested on its own.
 
 Run: python3 -m unittest discover tests/py -p test_pitch_names.py
 """

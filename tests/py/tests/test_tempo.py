@@ -1,7 +1,7 @@
 """tempo_map() of piano.py times beats at a steady tempo, and a ritardando
 between its tempi, always forwards.
 
-Every distinct piano.py of the arrangements is tested on its own.
+The piano.py of every arrangement is tested on its own.
 
 Run: python3 -m unittest discover tests/py -p test_tempo.py
 """

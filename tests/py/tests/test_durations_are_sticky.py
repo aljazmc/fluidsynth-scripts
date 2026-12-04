@@ -1,7 +1,7 @@
 """In the notation of piano.py a duration holds for the notes after it,
 until another one is given.
 
-Every distinct piano.py of the arrangements is tested on its own.
+The piano.py of every arrangement is tested on its own.
 
 Run: python3 -m unittest discover tests/py -p test_durations_are_sticky.py
 """
