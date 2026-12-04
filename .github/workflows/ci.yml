@@ -13,8 +13,8 @@ permissions:
 # a container of aljazmc/fluidsynth-debian:2.4.4-20261130, pinned by digest, with
 # FluidSynth 2.4, FFmpeg 7.1 and NumPy 2.2 of Debian 13: raise it by hand, to a
 # tag and digest on Docker Hub, in ci.yml and build.yml. act, on localhost, runs
-# the jobs that need FluidSynth in aljazmc/fluidsynth-alpine or -debian and the
-# others in aljazmc/actions-alpine or -debian (see .actrc and .github/act.sh),
+# the jobs that need FluidSynth in aljazmc/fluidsynth-debian and the
+# others in aljazmc/actions-debian (see .actrc),
 # and no container.
 jobs:
   lint-shellcheck:
@@ -26,7 +26,7 @@ jobs:
           fetch-depth: 1
           show-progress: false
       # shellcheck comes with the ubuntu-26.04 runner
-      # and with aljazmc/actions-alpine and -debian for
+      # and with aljazmc/actions-debian for
       # self-hosted testing with act
       - run: shellcheck --version
       - run: shellcheck project.sh tests/sh/*.sh tests/sh/fake/* .github/*.sh
@@ -128,13 +128,10 @@ jobs:
       # clone; the quick start clones the checkout, which root doesn't own
       - name: Install git, before the checkout
         run: |
-          if [ "$(id -u)" -eq 0 ]; then as_root=; elif command -v doas > /dev/null; then as_root=doas; else as_root=sudo; fi
-          if command -v apk > /dev/null; then
-            ${as_root:+"$as_root"} apk add --no-cache git
-          else
-            ${as_root:+"$as_root"} apt-get update
-            ${as_root:+"$as_root"} apt-get install -y --no-install-recommends git
-          fi
+          as_root=sudo
+          if [ "$(id -u)" -eq 0 ]; then as_root=; fi
+          ${as_root:+"$as_root"} apt-get update
+          ${as_root:+"$as_root"} apt-get install -y --no-install-recommends git
           if [ "$(id -u)" -eq 0 ]; then git config --global --add safe.directory '*'; fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -398,17 +398,15 @@ for each piece (see `.github/listening_page.py`).
 
 <!-- readme: skip -->
 ```sh
-gh act                    # in the Alpine images
+gh act                    # every job
 gh act -j test-python     # one job
-.github/act.sh            # in the Alpine images and, if they fail, in the Debian ones
 ```
 
-The jobs that need FluidSynth run in `aljazmc/fluidsynth-alpine` or
-`aljazmc/fluidsynth-debian`, the others in `aljazmc/actions-alpine` or
-`aljazmc/actions-debian` (see `.actrc`), pinned by tag and digest in `.actrc`
-and `.github/act.sh`: raise them there by hand. act can't fall back to another
-image, so only `.github/act.sh` tries Debian. On GitHub every job runs on
-`ubuntu-26.04`, and the actions are pinned by commit.
+The jobs that need FluidSynth run in `aljazmc/fluidsynth-debian`, the others in
+`aljazmc/actions-debian`, pinned by tag and digest in `.actrc`
+(`aljazmc/fluidsynth-debian:2.4.4-20261130` and `aljazmc/actions-debian:13.8-20261130`): raise them there by hand,
+to a tag and digest on Docker Hub. On GitHub every job runs on `ubuntu-26.04`,
+and the actions are pinned by commit.
 
 ## License
 

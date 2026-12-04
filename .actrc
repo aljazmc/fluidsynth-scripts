@@ -1,3 +1,4 @@
--P ubuntu-26.04=aljazmc/actions-alpine:3.24.4-20261130@sha256:dd7cbd2653f18a0cadc32138218ab3c6c84b1cb152ef6892e4f690d28bbba24b
--P fluidsynth=aljazmc/fluidsynth-alpine:2.5.4-20261130@sha256:2c1f6d81ac0bee1acc8cb931c69a13198bb4c38bd865fa6631c51d787644760d
+-P ubuntu-26.04=aljazmc/actions-debian:13.8-20261130@sha256:36baeabb09810cd38130966c32c70a68b5c9de875d93a24db38bbf57cd44f650
+-P fluidsynth=aljazmc/fluidsynth-debian:2.4.4-20261130@sha256:b9763e4caa8770502f11057ec1f69dcbe075ebb44dc194f9e7d499a4dbc3a048
+
 -W .github/workflows/ci.yml

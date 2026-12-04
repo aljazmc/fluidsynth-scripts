@@ -8,7 +8,7 @@
 #                  FluidSynth  FFmpeg  NumPy
 #   Ubuntu 26.04   2.4         8.0     2.3
 #   Debian 13      2.4         7.1     2.2    aljazmc/fluidsynth-debian, CI on GitHub
-#   Alpine 3.24    2.5         8.1     2.4    aljazmc/fluidsynth-alpine
+#   Alpine 3.24    2.5         8.1     2.4
 #
 # After trying the new versions, add them here.
 

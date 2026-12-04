@@ -19,21 +19,12 @@ runs:
         sudo apt-get update
         sudo apt-get install -y --no-install-recommends \
           ffmpeg fluid-soundfont-gm fluidsynth python3-numpy timgm6mb-soundfont
-    - name: Find the soundfonts in the images
+    - name: Install TimGM6mb, which the images lack
       shell: bash
       run: |
-        # Alpine has TimGM6mb only, in another folder, and Debian FluidR3 only
+        # aljazmc/fluidsynth-debian brings FluidR3 only; the README uses both
         [ -f /usr/share/sounds/sf2/TimGM6mb.sf2 ] && exit 0
-        as_root=sudo
-        command -v doas > /dev/null && as_root=doas
-        [ "$(id -u)" -eq 0 ] && as_root=
-        if command -v apk > /dev/null; then
-          $as_root mkdir -p /usr/share/sounds/sf2
-          $as_root ln -sf /usr/share/soundfonts/TimGM6mb.sf2 /usr/share/sounds/sf2/
-          echo "SOUNDFONT=/usr/share/sounds/sf2/TimGM6mb.sf2" >> "$GITHUB_ENV"
-        else
-          "$GITHUB_ACTION_PATH/../../install.sh" timgm6mb-soundfont timgm6mb-soundfont
-        fi
+        "$GITHUB_ACTION_PATH/../../install.sh" timgm6mb-soundfont
     - name: Check that the tools are of a supported series
       shell: bash
       run: '"$GITHUB_ACTION_PATH/../../check_tools.sh"'

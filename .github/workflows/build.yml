@@ -19,8 +19,8 @@ permissions:
 # a container of aljazmc/fluidsynth-debian:2.4.4-20261130, pinned by digest, with
 # FluidSynth 2.4, FFmpeg 7.1 and NumPy 2.2 of Debian 13: raise it by hand, to a
 # tag and digest on Docker Hub, in ci.yml and build.yml. act, on localhost, runs
-# the jobs that need FluidSynth in aljazmc/fluidsynth-alpine or -debian and the
-# others in aljazmc/actions-alpine or -debian (see .actrc and .github/act.sh),
+# the jobs that need FluidSynth in aljazmc/fluidsynth-debian and the
+# others in aljazmc/actions-debian (see .actrc),
 # and no container.
 jobs:
   build:
