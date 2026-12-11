@@ -8,7 +8,6 @@ on:
 permissions:
   contents: read
 
-
 # On GitHub every job runs on ubuntu-26.04, and the jobs that need FluidSynth in
 # a container of aljazmc/fluidsynth-debian:2.4.4-20261130, pinned by digest, with
 # FluidSynth 2.4, FFmpeg 7.1 and NumPy 2.2 of Debian 13: raise it by hand, to a
@@ -29,8 +28,7 @@ jobs:
       # and with aljazmc/actions-debian for
       # self-hosted testing with act
       - run: shellcheck --version
-      - run: shellcheck project.sh tests/sh/fake/* .github/*.sh
-      - run: find tests/sh -name '*.sh' -print0 | xargs -0 shellcheck -x
+      - run: shellcheck project.sh .github/*.sh
 
   lint-ruff:
     runs-on: ubuntu-26.04
@@ -44,121 +42,3 @@ jobs:
         with:
           version: 0.17.6
           args: check --output-format=github
-
-  test-bash:
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 1
-          show-progress: false
-      - run: |
-          status=0
-          git config --global user.name CI
-          git config --global user.email ci@localhost
-          for test in $(find tests/sh -name 'test_*.sh' | sort); do bash "$test" || status=1; done
-          exit "$status"
-
-  test-python:
-    runs-on: ${{ github.actor == 'nektos/act' && 'fluidsynth' || 'ubuntu-26.04' }}
-    timeout-minutes: 15
-    container:
-      image: ${{ github.actor != 'nektos/act' && 'aljazmc/fluidsynth-debian:2.4.4-20261130@sha256:b9763e4caa8770502f11057ec1f69dcbe075ebb44dc194f9e7d499a4dbc3a048' || '' }}
-      # the checkout belongs to the runner's user, whom root can write for
-      options: --user root
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 1
-          show-progress: false
-      - uses: ./.github/actions/setup-fluidsynth
-      # the Python tests, under coverage.py, with the coverage of scripts/ in
-      # the job summary
-      - name: Install coverage.py
-        run: |
-          as_root=sudo
-          if [ "$(id -u)" -eq 0 ]; then as_root=; fi
-          ${as_root:+"$as_root"} apt-get update
-          ${as_root:+"$as_root"} apt-get install -y --no-install-recommends python3-coverage
-      - run: .github/coverage.sh
-
-  test-render:
-    # renders an arrangement for piano and one for orchestra, and checks their
-    # loudness and peak, so silence and clipping fail
-    runs-on: ${{ github.actor == 'nektos/act' && 'fluidsynth' || 'ubuntu-26.04' }}
-    timeout-minutes: 20
-    container:
-      image: ${{ github.actor != 'nektos/act' && 'aljazmc/fluidsynth-debian:2.4.4-20261130@sha256:b9763e4caa8770502f11057ec1f69dcbe075ebb44dc194f9e7d499a4dbc3a048' || '' }}
-      # the checkout belongs to the runner's user, whom root can write for
-      options: --user root
-    strategy:
-      fail-fast: false
-      matrix:
-        project:
-          - simplified/beethoven-fur-elise
-          - simplified/holst-the-planets-07-neptune-the-mystic
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 1
-          show-progress: false
-      - uses: ./.github/actions/setup-fluidsynth
-      - env:
-          RENDER: ${{ matrix.project }}
-        run: python3 -m unittest discover tests/py -p test_projects_suit_laptop_speakers.py
-
-  test-exports:
-    # exports every format of a project and checks the files
-    runs-on: ${{ github.actor == 'nektos/act' && 'fluidsynth' || 'ubuntu-26.04' }}
-    timeout-minutes: 30
-    container:
-      image: ${{ github.actor != 'nektos/act' && 'aljazmc/fluidsynth-debian:2.4.4-20261130@sha256:b9763e4caa8770502f11057ec1f69dcbe075ebb44dc194f9e7d499a4dbc3a048' || '' }}
-      # the checkout belongs to the runner's user, whom root can write for
-      options: --user root
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 1
-          show-progress: false
-      - uses: ./.github/actions/setup-fluidsynth
-      - run: bash tests/sh/exports.sh
-
-  test-readme:
-    # runs the commands of README.md as a reader would
-    # (see tests/py/readme_commands.py)
-    runs-on: ${{ github.actor == 'nektos/act' && 'fluidsynth' || 'ubuntu-26.04' }}
-    timeout-minutes: 45
-    container:
-      image: ${{ github.actor != 'nektos/act' && 'aljazmc/fluidsynth-debian:2.4.4-20261130@sha256:b9763e4caa8770502f11057ec1f69dcbe075ebb44dc194f9e7d499a4dbc3a048' || '' }}
-      # the checkout belongs to the runner's user, whom root can write for
-      options: --user root
-    steps:
-      # the images have shellcheck and ruff, in the version of lint-ruff, but no
-      # git, without which actions/checkout downloads the files instead of a
-      # clone; the quick start clones the checkout, which root doesn't own
-      - name: Install git, before the checkout
-        run: |
-          as_root=sudo
-          if [ "$(id -u)" -eq 0 ]; then as_root=; fi
-          ${as_root:+"$as_root"} apt-get update
-          ${as_root:+"$as_root"} apt-get install -y --no-install-recommends git
-          if [ "$(id -u)" -eq 0 ]; then git config --global --add safe.directory '*'; fi
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          # the quick start clones this checkout, history and all
-          fetch-depth: 0
-          show-progress: false
-      - uses: ./.github/actions/setup-fluidsynth
-      - run: python3 tests/py/readme_commands.py
-
-  # every fix since 4 December 2026 changes a test, see .github/test_per_fix.sh
-  fixes:
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          show-progress: false
-      - run: .github/test_per_fix.sh

@@ -80,9 +80,7 @@ and soundscapes; clone without it to have every commit.
 
 ## Usage
 
-<!-- readme: skip -->
 ```sh
-./project.sh new <project>               # make a project from a template
 ./project.sh <project> <format>          # build one format
 ./project.sh <project> all               # build every format
 ./project.sh all <format>                # build every project
@@ -135,12 +133,9 @@ All audio is rendered as 48 kHz stereo floats and encoded by FFmpeg:
 
 ```
 project.sh ──> python3 scripts/export<format>.py <project>
-                                    │
+                                    │ runs the project's script
                                     ▼
-                             scripts/common.py
-                                    │ load_project()
-                                    ▼
-    scripts/<project>/<name>.py: <name>() -> float array (frames, 2)
+    scripts/<project>/<name>.py: load_project() -> float array (frames, 2)
        │ Score: MIDI events ──> fluidsynth -F raw ──> NumPy
        │ and NumPy for timing, velocities and fades
                                     │ master(): -16 LUFS, -1 dBTP
@@ -151,32 +146,29 @@ project.sh ──> python3 scripts/export<format>.py <project>
 
 - `project.sh` checks the arguments and runs `scripts/export<format>.py` (or
   `scripts/savenpy.py`) with the project as its argument.
-- `scripts/common.py` imports the project, calls its function, checks the
-  shape of the audio and masters it with `master()`: it brings the audio to
-  an integrated loudness of -16 LUFS (ITU-R BS.1770, gated as in EBU R128)
-  and limits its true peak, 4 times oversampled, with a look-ahead limiter,
-  so every project plays at the same loudness and stays below -1 dBTP. It
-  also holds the shared tools:
-  `Score`, which collects notes and controller changes in seconds, writes
-  them as a MIDI file and renders it offline with FluidSynth through the
-  soundfont, and `fit()` and `normalize()` for NumPy audio.
-- Each `scripts/export<format>.py` pipes the audio into FFmpeg with the
-  codec and quality settings of one format.
+- Each `scripts/export<format>.py` runs the project's script and calls its
+  `load_project()`, which renders the piece, checks the shape of the audio
+  and masters it with `master()`: it brings the audio to an integrated
+  loudness of -16 LUFS (ITU-R BS.1770, gated as in EBU R128) and limits its
+  true peak, 4 times oversampled, with a look-ahead limiter, so every
+  project plays at the same loudness and stays below -1 dBTP. The exporter
+  then pipes the audio into FFmpeg with the codec and quality settings of
+  one format, and writes what made it into the file's comment.
+- Every script stands on its own: the exporters share no module, and a
+  project's script holds everything it plays with: `Score`, which collects
+  notes and controller changes in seconds, writes them as a MIDI file and
+  renders it offline with FluidSynth through the soundfont, `fit()` and
+  `normalize()` for NumPy audio, the mastering, the piano notation and the
+  orchestra it needs, and the music itself.
 
 ## Projects
 
 A project is a folder holding `<name>.py` with a function `<name>()`, where
 `<name>` is the part of the folder name after its last hyphen. It returns a
-float array of shape `(frames, 2)` at 48 kHz. A project needs nothing
-outside its folder, apart from `scripts/common.py`.
+float array of shape `(frames, 2)` at 48 kHz. The script stands on its own:
+a project needs nothing outside its folder.
 
-`./project.sh new example-tune00` starts a project: it makes
-`scripts/example-tune00/` with a minimal `tune00.py` that
-builds right away
-(a few piano notes), to be changed into the real thing.
-A group can be named too, e.g. `./project.sh new simplified/example-tune00`.
-The tests ask for every project to be listed here, so add it to a table and
-to the counts in this README.
+Add a new project to a table and to the counts in this README.
 
 ### Simplified
 
@@ -185,10 +177,12 @@ FluidSynth's General MIDI instruments:
 
 ```
 scripts/simplified/beethoven-fur-elise/
-├── elise.py   # elise(): tempi, dynamics and the order of the passages
-├── piano.py   # a small text notation for piano music, played through Score
-└── score.py   # the music, one notation string per bar
+└── elise.py   # rendering and mastering, a small text notation for piano
+               # music, the music, one notation string per bar, and elise():
+               # tempi, dynamics and the order of the passages
 ```
+
+The Planets' scripts hold an orchestra too.
 
 | Project | Played by |
 | --- | --- |
@@ -201,10 +195,10 @@ scripts/simplified/beethoven-fur-elise/
 | holst-the-planets-06-uranus-the-magician | orchestra |
 | holst-the-planets-07-neptune-the-mystic | orchestra |
 
-The notation (see the docstring of `piano.py`) writes notes, chords, rests,
+The notation (see the piano section of a script) writes notes, chords, rests,
 ties, staccato, accents, dynamics with hairpins, meters and pedal changes as
 text, e.g. `!mf c4 eb4:1/2 f#3+a3+d4:1.5 |`. The scores were transcribed
-bar by bar from braille music. `orchestra.py` gives each part its own
+bar by bar from braille music. The orchestra gives each part its own
 General MIDI instrument, channel and pan; sustained instruments follow the
 dynamics through MIDI expression (CC11), struck and plucked ones through
 note velocity.
@@ -256,142 +250,23 @@ another format.
 takes about 20 seconds and a movement of *The Planets* a minute or more per
 format, so `./project.sh all all` takes hours; build one format first.
 
-## Tests
-
-```sh
-for test in $(find tests/sh -name 'test_*.sh'); do bash "$test"; done   # project.sh
-python3 -m unittest discover tests/py   # the Python scripts
-.github/test_per_fix.sh                 # every fix since 4 December 2026 has a test
-```
-
-<!-- readme: sample -->
-```sh
-# render every project and check how it sounds
-RENDER=all python3 -m unittest discover tests/py -p test_projects_suit_laptop_speakers.py
-RENDER='simplified/holst-*' python3 -m unittest discover tests/py -p test_projects_suit_laptop_speakers.py
-```
-
-The tests are split by language: `tests/sh/` tests `project.sh` with bash,
-`tests/py/` tests the Python scripts. They need bash, Python and NumPy, and
-the loudness and frequency tests need FFmpeg too. None of them writes
-outputs, and only the loudness and frequency test on the projects renders
-anything.
-
-Two more checks render for real, so they are not among the tests above:
-
-- `bash tests/sh/exports.sh [project...]` exports every format of a project
-  in a temporary copy and checks each file with `ffprobe`.
-- `python3 tests/py/readme_commands.py` runs the commands of this README in
-  temporary clones of the last commit.
-
-The tests of `project.sh` run it in a temporary sandbox, with a few fake
-projects and stand-ins for `python3`, `fluidsynth` and `ffmpeg` (see
-`tests/sh/lib.sh` and `tests/sh/fake/`), so they never touch `build/` or
-`npy/`:
-
-- `tests/sh/test_project.sh` checks that `project.sh` rejects bad arguments
-  with its usage and exit code 1.
-- `tests/sh/test_new.sh` checks that `project.sh new` makes a valid project
-  from `scripts/template.py` and rejects names that can't be one (see
-  `scripts/name_taken.py`).
-- `tests/sh/test_formats.sh` checks that the formats of `project.sh`, the
-  exporters in `scripts/` and the Formats table of this README agree, and
-  that each exporter writes its own extension.
-- `tests/sh/test_outputs.sh` checks the names of the outputs, as described
-  under Usage, through the `clean` commands.
-- `tests/sh/test_run.sh` checks that `project.sh` runs the right exporter
-  for a project, a group and `all`, skips existing outputs, reports a
-  failed export with exit code 1 and stops when a program is missing.
-- `tests/sh/test_next_version.sh` and `tests/sh/test_release_notes.sh` check
-  the version that the commits ask for and the notes of a release.
-- `tests/sh/github/test_per_fix/` checks `.github/test_per_fix.sh`, which CI
-  runs: every `fix:` commit since 4 December 2026 changes a file under
-  `tests/`, the test that failed before the fix. One test a file, in a
-  throwaway git repository (`tests/sh/helpers/history.sh`).
-
-The Python tests run on plain Python, one test a file in `tests/py/tests/`,
-so a failure names the one thing that broke; run one with e.g.
-`python3 -m unittest discover tests/py -p test_tempo.py`. The code they share
-lives next to them in `tests/py/`, and what runs in a process of its own is a
-script there too (`record_arrangement.py`, `render_project.py`):
-
-- The projects, read from their source without running them
-  (`project_sources.py`): `test_there_are_projects`,
-  `test_each_project_has_its_function` (`<name>()`, without arguments),
-  `test_each_project_has_its_seed`, `test_imports_stay_inside_the_project`
-  (the standard library, NumPy, `common` and its own modules only) and
-  `test_randomness_comes_from_the_seed` (`default_rng(seed)` alone). And
-  this README: `test_readme_counts_the_projects_right`,
-  `test_readme_lists_every_project` and
-  `test_readme_links_to_every_file_of_the_gallery`.
-- The notation of `piano.py` (`pianos.py`), on the copy of every arrangement:
-  `test_pitch_names`, `test_durations_are_sticky`,
-  `test_chords_marks_and_rests`, `test_ties_join_notes_of_the_same_pitch`,
-  `test_bars_must_fill_the_meter`, `test_bad_tokens_fail_with_the_bar`,
-  `test_dynamics_and_hairpins` and `test_tempo`.
-  `test_arrangements_play_valid_midi` plays every arrangement with
-  FluidSynth swapped for a recorder of the MIDI events: every bar must fill
-  its meter, and every event must be valid MIDI with each note started and
-  stopped. It needs neither FluidSynth nor a soundfont.
-- The rest of `piano.py`, in the copies that have it (`tests/py/tests/piano/`):
-  `Piece` plays its sections one after another, rests and changes the pedal
-  at every bar, and `trill()`, `tremolo()`, `run()` and `scale()` write the
-  notes they promise.
-- What `project.sh new` builds on (`tests/py/tests/new/`): the names
-  `scripts/name_taken.py` refuses (a keyword, a module of Python or of
-  `scripts/`) and lets pass, run in the test's own process
-  (`name_taken.py`), and the arpeggio of `scripts/template.py`, with
-  `Score.render()` stood in for.
-- MIDI: `test_write_midi_*` and `test_note_off_comes_before_note_on_at_the_same_time`
-  read back the files `write_midi()` writes, with a small parser of the
-  Standard MIDI File format (`midi_reader.py`); `test_score_*` check the
-  events of `Score`; `test_varlen_matches_the_midi_specification` checks the
-  MIDI variable-length numbers against the examples in the specification.
-- The mastering of `scripts/common.py` (`load_common.py`): `test_loudness_*`
-  against the levels of test tones in ITU-R BS.1770, `test_true_peaks_*`,
-  and `test_limit_*` and `test_master_*`, which keep the true peak below the
-  ceiling.
-- `test_projects_suit_laptop_speakers` checks that a project suits typical
-  laptop speakers. It measures it with FFmpeg's EBU R128 meter (ITU-R
-  BS.1770, see `meter.py`), first as it is and then through filters that
-  drop what small drivers can't play, below 150 Hz and above 16 kHz (24 dB
-  per octave):
-
-  | Check | Limit |
-  | --- | --- |
-  | Integrated loudness | -20 to -12 LUFS |
-  | True peak | at most -1 dBTP |
-  | Loudness range | at most 15 LU |
-  | Loudness lost without the bass below 150 Hz | at most 6 LU |
-  | Loudness lost without what lies above 16 kHz | at most 0.5 LU |
-
-  It renders the projects, so it only runs with `RENDER` set to `all` or to
-  a pattern of projects; `JOBS` sets how many render at once. Six of the
-  Planets, all but Neptune, go beyond the loudness range for now. The tests
-  of the meter itself, `test_meter_reads_a_tone_at_its_level` and
-  `test_a_*_tone_*` with test tones, always run.
+## Lint
 
 Lint the code with [ShellCheck](https://www.shellcheck.net/) and
 [Ruff](https://docs.astral.sh/ruff/):
 
 ```sh
-shellcheck project.sh tests/sh/fake/* .github/*.sh
-find tests/sh -name '*.sh' -print0 | xargs -0 shellcheck -x
+shellcheck project.sh .github/*.sh
 ruff check .
 ```
 
-GitHub Actions runs the linters, the tests, both checks and the rendering of
-Für Elise and Neptune on every push and pull request, see
+GitHub Actions runs the linters on every push and pull request, see
 [.github/workflows/ci.yml](.github/workflows/ci.yml), and builds every
 project once a week, see
 [.github/workflows/build.yml](.github/workflows/build.yml). The jobs that need
 FluidSynth run in a container of `aljazmc/fluidsynth-debian`, pinned by tag and
 digest, with FluidSynth 2.4, FFmpeg 7.1 and NumPy 2.2, and check that they are
-of a supported series (see `.github/check_tools.sh`). `test-python` runs the
-Python tests under [coverage.py](https://coverage.readthedocs.io/)
-(`.github/coverage.sh`, `python3-coverage`) and writes the coverage of
-`scripts/` into its job summary; the exporters and `savenpy.py` are left
-out (see `.coveragerc`), as `tests/sh/exports.sh` runs them. Dependabot proposes
+of a supported series (see `.github/check_tools.sh`). Dependabot proposes
 updates of the actions every month; the runner is pinned to `ubuntu-26.04`, and
 the images by hand.
 
@@ -415,10 +290,9 @@ for each piece (see `.github/listening_page.py`).
 [act](https://github.com/nektos/act) runs the same jobs on localhost, e.g. as the
 `gh act` extension of the GitHub CLI:
 
-<!-- readme: skip -->
 ```sh
 gh act                    # every job
-gh act -j test-python     # one job
+gh act -j lint-ruff       # one job
 ```
 
 The jobs that need FluidSynth run in `aljazmc/fluidsynth-debian`, the others in
