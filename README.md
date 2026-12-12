@@ -1,6 +1,5 @@
 # fluidsynth-scripts
 
-[![CI](https://github.com/aljazmc/fluidsynth-scripts/actions/workflows/ci.yml/badge.svg)](https://github.com/aljazmc/fluidsynth-scripts/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![FluidSynth](https://img.shields.io/badge/FluidSynth-MIDI-2d6db5)](https://www.fluidsynth.org/)
 [![NumPy](https://img.shields.io/badge/NumPy-mastering-013243?logo=numpy&logoColor=white)](https://numpy.org/)
@@ -256,50 +255,9 @@ Lint the code with [ShellCheck](https://www.shellcheck.net/) and
 [Ruff](https://docs.astral.sh/ruff/):
 
 ```sh
-shellcheck project.sh .github/*.sh
+shellcheck project.sh
 ruff check .
 ```
-
-GitHub Actions runs the linters on every push and pull request, see
-[.github/workflows/ci.yml](.github/workflows/ci.yml), and builds every
-project once a week, see
-[.github/workflows/build.yml](.github/workflows/build.yml). The jobs that need
-FluidSynth run in a container of `aljazmc/fluidsynth-debian`, pinned by tag and
-digest, with FluidSynth 2.4, FFmpeg 7.1 and NumPy 2.2, and check that they are
-of a supported series (see `.github/check_tools.sh`). Dependabot proposes
-updates of the actions every month; the runner is pinned to `ubuntu-26.04`, and
-the images by hand.
-
-### Releases
-
-The commits follow [Conventional Commits](https://www.conventionalcommits.org/).
-After CI passes on `main`,
-[.github/workflows/tag.yml](.github/workflows/tag.yml) tags the version they
-ask for (`feat` raises the minor version, `fix` and the others the patch, a
-breaking change the major; see `.github/next_version.sh`), and
-[.github/workflows/release.yml](.github/workflows/release.yml) builds the Opus
-file of every arrangement from the tag in the same container and publishes
-them as a release, with notes written from the commits since the version
-before (see `.github/release_notes.sh`). Then
-[.github/workflows/pages.yml](.github/workflows/pages.yml) publishes them on
-the [listening page](https://aljazmc.github.io/fluidsynth-scripts/), a player
-for each piece (see `.github/listening_page.py`).
-
-### CI on localhost
-
-[act](https://github.com/nektos/act) runs the same jobs on localhost, e.g. as the
-`gh act` extension of the GitHub CLI:
-
-```sh
-gh act                    # every job
-gh act -j lint-ruff       # one job
-```
-
-The jobs that need FluidSynth run in `aljazmc/fluidsynth-debian`, the others in
-`aljazmc/actions-debian`, pinned by tag and digest in `.actrc`
-(`aljazmc/fluidsynth-debian:2.4.4-20261130` and `aljazmc/actions-debian:13.8-20261130`): raise them there by hand,
-to a tag and digest on Docker Hub. On GitHub every job runs on `ubuntu-26.04`,
-and the actions are pinned by commit.
 
 ## License
 
