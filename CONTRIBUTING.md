@@ -22,8 +22,8 @@ about something, and say what it is: we will sort it out together.
 3. Try it:
 
    ```sh
-   ./project.sh simplified/beethoven-fur-elise mp3 clean
-   ./project.sh simplified/beethoven-fur-elise mp3
+   ./project.sh beethoven-fur-elise mp3 clean
+   ./project.sh beethoven-fur-elise mp3
 
    shellcheck project.sh
    ruff check .
@@ -77,11 +77,10 @@ A project is one folder with one script, named after the last part of the
 folder:
 
 ```
-scripts/simplified/<composer>-<piece>/<last part>.py
+scripts/<composer>-<piece>/<last part>.py
 ```
 
-Start from a copy of `scripts/simplified/beethoven-fur-elise/` for the piano, or
-of one of *The Planets* for an orchestra. The script has to have:
+Start from a copy of `scripts/beethoven-fur-elise/`. The script has to have:
 
 | Function | What it does |
 | --- | --- |

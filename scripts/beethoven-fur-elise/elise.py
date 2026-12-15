@@ -740,11 +740,8 @@ def elise():
 def load_project(target):
     """Render the piece, master it, and return the audio with the output path
     (without extension) of this project inside the root-level target
-    directory; the exporters and savenpy.py call it.
-
-    Exports stay flat: simplified/foo is written as foo, any other subfolder
-    of scripts/ keeps its name as a prefix (transcribed/foo ->
-    transcribed-foo) so it cannot clash with the simplified version.
+    directory, named after the project's folder; the exporters and
+    savenpy.py call it.
     """
     audio = np.asarray(elise(), dtype=np.float32)
     if audio.ndim != 2 or audio.shape[1] != AUDIO_CHANNELS:
@@ -753,14 +750,7 @@ def load_project(target):
     audio = np.clip(master(audio), -1.0, 1.0)
 
     project_dir = os.path.dirname(os.path.abspath(__file__))
-    scripts_dir = project_dir
-    while os.path.basename(scripts_dir) != "scripts":
-        scripts_dir = os.path.dirname(scripts_dir)
-    folder, _, name = os.path.relpath(project_dir, scripts_dir).rpartition(os.sep)
-    if folder not in ("", "simplified"):
-        name = folder.replace(os.sep, "-") + "-" + name
-
-    target_dir = os.path.join(os.path.dirname(scripts_dir), target)
+    target_dir = os.path.join(os.path.dirname(os.path.dirname(project_dir)), target)
     os.makedirs(target_dir, exist_ok=True)
 
-    return audio, os.path.join(target_dir, name)
+    return audio, os.path.join(target_dir, os.path.basename(project_dir))

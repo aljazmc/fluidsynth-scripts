@@ -8,8 +8,8 @@
 [![audio: 48 kHz stereo](https://img.shields.io/badge/audio-48%20kHz%20stereo-0a7bbb)](#how-it-works)
 [![mastering: −16 LUFS · −1 dBTP (EBU R128)](https://img.shields.io/badge/mastering-%E2%88%9216%20LUFS%20%C2%B7%20%E2%88%921%20dBTP%20%28EBU%20R128%29-0a7bbb)](#how-it-works)
 [![formats: MP3 · FLAC · Opus · AAC · WAV · MP4 video](https://img.shields.io/badge/formats-MP3%20%C2%B7%20FLAC%20%C2%B7%20Opus%20%C2%B7%20AAC%20%C2%B7%20WAV%20%C2%B7%20MP4%20video-0a7bbb)](#formats)
-[![music: Beethoven · Holst, as code](https://img.shields.io/badge/music-Beethoven%20%C2%B7%20Holst%2C%20as%20code-8a5a00)](#the-music)
-[![run: ./project.sh <group/piece> <format>](https://img.shields.io/badge/run-.%2Fproject.sh%20%3Cgroup%2Fpiece%3E%20%3Cformat%3E-333333?logo=gnubash&logoColor=white)](#usage)
+[![music: Beethoven, Für Elise, as code](https://img.shields.io/badge/music-Beethoven%2C%20F%C3%BCr%20Elise%2C%20as%20code-8a5a00)](#the-music)
+[![run: ./project.sh <piece> <format>](https://img.shields.io/badge/run-.%2Fproject.sh%20%3Cpiece%3E%20%3Cformat%3E-333333?logo=gnubash&logoColor=white)](#usage)
 [![platform: GNU/Linux](https://img.shields.io/badge/platform-GNU%2FLinux-fcc624?logo=linux&logoColor=white)](#requirements)
 [![listen: GitHub Pages](https://img.shields.io/badge/listen-GitHub%20Pages-222222?logo=github&logoColor=white)](https://aljazmc.github.io/fluidsynth-scripts/)
 [![lint: Ruff · ShellCheck](https://img.shields.io/badge/lint-Ruff%20%C2%B7%20ShellCheck-4b5563)](CONTRIBUTING.md)
@@ -31,7 +31,7 @@ piece, complete, on the
 ```sh
 git clone --depth 1 https://github.com/aljazmc/fluidsynth-scripts.git
 cd fluidsynth-scripts
-./project.sh simplified/beethoven-fur-elise mp3
+./project.sh beethoven-fur-elise mp3
 ```
 
 About 20 seconds later the music is in `build/beethoven-fur-elise.mp3`.
@@ -49,7 +49,7 @@ About 20 seconds later the music is in `build/beethoven-fur-elise.mp3`.
 To play with another soundfont, name it in `SOUNDFONT`. It will sound different:
 
 ```sh
-SOUNDFONT=/usr/share/sounds/sf2/TimGM6mb.sf2 ./project.sh simplified/beethoven-fur-elise wav
+SOUNDFONT=/usr/share/sounds/sf2/TimGM6mb.sf2 ./project.sh beethoven-fur-elise wav
 ```
 
 ## Usage
@@ -59,12 +59,11 @@ SOUNDFONT=/usr/share/sounds/sf2/TimGM6mb.sf2 ./project.sh simplified/beethoven-f
 | `./project.sh <project> <format>` | builds one format |
 | `./project.sh <project> all` | builds every format |
 | `./project.sh all <format>` | builds every project |
-| `./project.sh simplified all <format>` | builds every project of the group `simplified` |
 | `./project.sh <project> [<format>] clean` | removes the outputs of a project, or one of them |
 | `./project.sh clean` | removes `build/` and `npy/` |
 
-A project is named by its path in `scripts/`, so with its group:
-`simplified/beethoven-fur-elise`. Its outputs leave the group out:
+A project is named by its folder in `scripts/`, such as
+`beethoven-fur-elise`, and so are its outputs:
 `build/beethoven-fur-elise.<format>`.
 
 > [!IMPORTANT]
@@ -86,20 +85,11 @@ A project is named by its path in `scripts/`, so with its group:
 ## The music
 
 Simplified arrangements of music in the public domain, transcribed bar by bar
-from braille scores. *Für Elise* is for piano, *The Planets* for orchestra.
+from braille scores. *Für Elise* is for piano.
 
-| Project in `simplified/` | Length | Loudest 45 seconds |
+| Project | Length | Listen |
 | --- | --- | --- |
 | `beethoven-fur-elise` | 2:56 | [▶ complete](gallery/beethoven-fur-elise.mp4) |
-| `holst-the-planets-01-mars-the-bringer-of-war` | 6:21 | [▶ Mars](gallery/holst-the-planets-01-mars-the-bringer-of-war.mp4) |
-| `holst-the-planets-02-venus-the-bringer-of-peace` | 8:14 | [▶ Venus](gallery/holst-the-planets-02-venus-the-bringer-of-peace.mp4) |
-| `holst-the-planets-03-mercury-the-winged-messenger` | 4:01 | [▶ Mercury](gallery/holst-the-planets-03-mercury-the-winged-messenger.mp4) |
-| `holst-the-planets-04-jupiter-the-bringer-of-jollity` | 8:28 | [▶ Jupiter](gallery/holst-the-planets-04-jupiter-the-bringer-of-jollity.mp4) |
-| `holst-the-planets-05-saturn-the-bringer-of-old-age` | 10:23 | [▶ Saturn](gallery/holst-the-planets-05-saturn-the-bringer-of-old-age.mp4) |
-| `holst-the-planets-06-uranus-the-magician` | 7:20 | [▶ Uranus](gallery/holst-the-planets-06-uranus-the-magician.mp4) |
-| `holst-the-planets-07-neptune-the-mystic` | 7:16 | [▶ Neptune](gallery/holst-the-planets-07-neptune-the-mystic.mp4) |
-
-[![Spectrogram of Jupiter; click to watch and listen](gallery/holst-the-planets-04-jupiter-the-bringer-of-jollity.jpg)](gallery/holst-the-planets-04-jupiter-the-bringer-of-jollity.mp4)
 
 ## How it works
 
@@ -127,11 +117,10 @@ a piece of your own, see [Adding a project](CONTRIBUTING.md#adding-a-project).
 | `soundfont not found: … (set SOUNDFONT)` | Install `fluid-soundfont-gm`, or point `SOUNDFONT` at a General MIDI soundfont. |
 | `not a SoundFont or MIDI file`, and a silent output | `SOUNDFONT` names a file that FluidSynth can't read. Fix it, clean the output and build again. |
 | `Skipping build/… (already exists)` | Clean the output first: `./project.sh <project> <format> clean`. |
-| The usage, instead of a build | Name the project with its group: `simplified/beethoven-fur-elise`. |
-| `project not found: …/scripts/simplified` | That is a group. Build it with `./project.sh simplified all mp3`. |
+| The usage, instead of a build | Name the project by its folder in `scripts/`, such as `beethoven-fur-elise`. |
 | `numpy is required but was not found` | Install `python3-numpy`, or `pip install numpy` in your virtual environment. |
 | `Unknown encoder 'libopus'`, or another one | Your FFmpeg was built without it. `ffmpeg -encoders` lists what it has. |
-| It takes long | Every format renders the piece anew, a movement of *The Planets* in a minute or more. Build one format first. |
+| It takes long | Every format renders the piece anew. Build one format first. |
 
 ## License
 
