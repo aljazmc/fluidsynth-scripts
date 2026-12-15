@@ -21,7 +21,8 @@ def run_project(target):
         sys.exit("usage: python3 <script> <project>")
     project = args[0]
     project_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), project)
-    script = os.path.join(project_dir, project.rsplit("-", 1)[-1] + ".py")
+    name = os.path.basename(project).rsplit("-", 1)[-1]
+    script = os.path.join(project_dir, name + ".py")
     if not os.path.isfile(script):
         sys.exit(f"project not found: {project_dir}")
     namespace = runpy.run_path(script)
