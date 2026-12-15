@@ -1,9 +1,20 @@
 # fluidsynth-scripts
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![FluidSynth](https://img.shields.io/badge/FluidSynth-General%20MIDI-2d6db5)](https://www.fluidsynth.org/)
-[![Outputs](https://img.shields.io/badge/outputs-22-0a7bbb)](#formats)
-[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](CONTRIBUTING.md#commits)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Python: 3 + NumPy](https://img.shields.io/badge/Python-3%20%2B%20NumPy-3776ab?logo=python&logoColor=white)](#requirements)
+[![FluidSynth: General MIDI synth](https://img.shields.io/badge/FluidSynth-General%20MIDI%20synth-2d6db5)](https://www.fluidsynth.org/)
+[![FFmpeg: encoder](https://img.shields.io/badge/FFmpeg-encoder-007808?logo=ffmpeg&logoColor=white)](https://ffmpeg.org/)
+[![soundfont: FluidR3_GM, or any via SOUNDFONT](https://img.shields.io/badge/soundfont-FluidR3__GM%2C%20or%20any%20via%20SOUNDFONT-6b4fbb)](#requirements)
+[![audio: 48 kHz stereo](https://img.shields.io/badge/audio-48%20kHz%20stereo-0a7bbb)](#how-it-works)
+[![mastering: −16 LUFS · −1 dBTP (EBU R128)](https://img.shields.io/badge/mastering-%E2%88%9216%20LUFS%20%C2%B7%20%E2%88%921%20dBTP%20%28EBU%20R128%29-0a7bbb)](#how-it-works)
+[![formats: MP3 · FLAC · Opus · AAC · WAV · MP4 video](https://img.shields.io/badge/formats-MP3%20%C2%B7%20FLAC%20%C2%B7%20Opus%20%C2%B7%20AAC%20%C2%B7%20WAV%20%C2%B7%20MP4%20video-0a7bbb)](#formats)
+[![music: Beethoven · Holst, as code](https://img.shields.io/badge/music-Beethoven%20%C2%B7%20Holst%2C%20as%20code-8a5a00)](#the-music)
+[![run: ./project.sh <group/piece> <format>](https://img.shields.io/badge/run-.%2Fproject.sh%20%3Cgroup%2Fpiece%3E%20%3Cformat%3E-333333?logo=gnubash&logoColor=white)](#usage)
+[![platform: GNU/Linux](https://img.shields.io/badge/platform-GNU%2FLinux-fcc624?logo=linux&logoColor=white)](#requirements)
+[![listen: GitHub Pages](https://img.shields.io/badge/listen-GitHub%20Pages-222222?logo=github&logoColor=white)](https://aljazmc.github.io/fluidsynth-scripts/)
+[![lint: Ruff · ShellCheck](https://img.shields.io/badge/lint-Ruff%20%C2%B7%20ShellCheck-4b5563)](CONTRIBUTING.md)
+[![Conventional Commits: 1.0.0](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](CONTRIBUTING.md#commits)
+[![Last commit](https://img.shields.io/github/last-commit/aljazmc/fluidsynth-scripts?logo=github&logoColor=white)](https://github.com/aljazmc/fluidsynth-scripts/commits/main)
 
 **Classical music, written as code.** A piece is text, one line of notes per
 bar. FluidSynth plays it, NumPy masters it, and one command saves it as MP3,
