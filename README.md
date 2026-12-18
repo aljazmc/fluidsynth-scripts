@@ -60,7 +60,12 @@ SOUNDFONT=/usr/share/sounds/sf2/TimGM6mb.sf2 ./project.sh beethoven-fur-elise wa
 | `./project.sh <project> all` | builds every format |
 | `./project.sh all <format>` | builds every project |
 | `./project.sh <project> [<format>] clean` | removes the outputs of a project, or one of them |
-| `./project.sh clean` | removes `build/` and `npy/` |
+| `./project.sh clean [-n]` | removes `build/`, `npy/`, the caches and Python's bytecode; `-n` lists them only |
+
+`clean` without a project removes only what git ignores and does not track, so
+never a committed file or a secret, works from whichever directory it is run,
+and prints nothing unless something fails. Your scripts in `scripts/` that git
+ignores stay.
 
 A project is named by its folder in `scripts/`, such as
 `beethoven-fur-elise`, and so are its outputs:
