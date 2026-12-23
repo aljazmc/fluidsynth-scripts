@@ -60,6 +60,7 @@ SOUNDFONT=/usr/share/sounds/sf2/TimGM6mb.sf2 ./project.sh beethoven-fur-elise wa
 | `./project.sh <project> all` | Builds every format of a project. |
 | `./project.sh all <format>` | Builds one format of every project. |
 | `./project.sh <project> [<format>] clean` | Removes all outputs of a project, or only the given format. |
+| `./project.sh <project> test` | Tests a project: the universal tests and its own tests. `all` tests every project. |
 | `./project.sh clean [-n]` | Removes `build/`, `npy/`, the caches and Python's bytecode; `-n` only lists them. |
 
 Without a project, `clean` removes only files that git ignores and does not
@@ -95,6 +96,19 @@ braille scores. *Für Elise* is arranged for piano.
 | Project | Length | Listen |
 | --- | --- | --- |
 | `beethoven-fur-elise` | 2:56 | [▶ complete](gallery/beethoven-fur-elise.mp4) |
+
+## Tests
+
+`scripts/test.py` builds a project, its audio rendered and mastered, and runs
+two levels of tests on it: the universal tests of `tests/`, which every project
+passes, and the project's own tests of `scripts/<project>/tests/`. A test is a
+function `test_<what>(audio, project_dir)` in a file `test_<what>.py`. `tests/`
+is not a project.
+
+```sh
+./project.sh beethoven-fur-elise test
+./project.sh all test
+```
 
 ## How it works
 

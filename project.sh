@@ -75,6 +75,17 @@ remove() {
 
 }
 
+## test_project <project>: the universal tests of tests/ and the project's own
+## tests of scripts/<project>/tests/, run by scripts/test.py
+test_project() {
+
+    python3 scripts/test.py "$1" || {
+        echo "FAILED: test for $1" >&2
+        status=1
+    }
+
+}
+
 process() {
 
     local format formats=("$2")
@@ -165,6 +176,7 @@ usage() {
     echo "You should use: $0 clean [-n]" >&2
     echo "            or: $0 {all|<project>} {all|npy|${FORMATS[*]}}" >&2
     echo "            or: $0 {all|<project>} clean" >&2
+    echo "            or: $0 {all|<project>} test" >&2
     echo "            or: $0 {all|<project>} {npy|${FORMATS[*]}} clean" >&2
     echo "Projects: $(projects | head | paste -sd'\n')" >&2
     exit 1
@@ -190,6 +202,9 @@ if [ $# -eq 2 ] && [ "$2" = "clean" ]; then
 elif [ $# -eq 3 ] && [ "$3" = "clean" ]; then
     format="$2"
     action="remove"
+elif [ $# -eq 2 ] && [ "$2" = "test" ]; then
+    format="all"
+    action="test"
 elif [ $# -eq 2 ]; then
     format="$2"
     action="run"
@@ -207,7 +222,7 @@ else
     usage
 fi
 
-if [ "$action" = "run" ]; then
+if [ "$action" != "remove" ]; then
     require python3
     require fluidsynth
     require ffmpeg
@@ -215,7 +230,11 @@ if [ "$action" = "run" ]; then
 fi
 
 for project in "${targets[@]}"; do
-    process "$project" "$format" "$action"
+    if [ "$action" = "test" ]; then
+        test_project "$project"
+    else
+        process "$project" "$format" "$action"
+    fi
 done
 
 exit "$status"

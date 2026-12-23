@@ -25,6 +25,7 @@ about something, and say what it is: we will sort it out together.
    ./project.sh beethoven-fur-elise mp3 clean
    ./project.sh beethoven-fur-elise mp3
 
+   ./project.sh beethoven-fur-elise test
    shellcheck project.sh
    ruff check .
    ```
